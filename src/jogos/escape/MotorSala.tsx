@@ -1,8 +1,9 @@
 import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { AlternaPainel, usePainelRecolhivel } from '../../compartilhado/AlternaPainel';
-import { type CSSProperties, type ReactNode, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
-import { TextoNarrado } from '../../compartilhado/TextoNarrado';
+import { TextoNarrado, falarTexto } from '../../compartilhado/TextoNarrado';
+import { cancelarFala } from '../../compartilhado/narradorAudio';
 import { comIcones } from '../../compartilhado/icones';
 import { EnigmaView } from './enigmas/EnigmaView';
 import { chaveEstrelas, estrelasPorDicas, lerEstrelas, salvarEstrelas } from './progresso';
@@ -50,6 +51,9 @@ const estiloZona = (z: Zona): CSSProperties => ({
   height: `${z.altura}%`,
 });
 
+/** Etiqueta com o nome do objeto: embaixo dele, ou em cima quando ele está perto do pé da cena. */
+const rotuloClasse = (z: Zona) => `rotulo-zona${z.y > 70 ? ' rotulo-zona-cima' : ''}`;
+
 /** Uma sala da Saída Secreta jogável. Funciona com qualquer `Sala` descrita em `salas/`. */
 export function MotorSala({ sala, idioma, aoSair }: { sala: Sala; idioma: Idioma; aoSair: () => void }) {
   const [nivel, setNivel] = useState<Nivel | null>(null);
@@ -62,6 +66,19 @@ export function MotorSala({ sala, idioma, aoSair }: { sala: Sala; idioma: Idioma
   const [viuCadeado, setViuCadeado] = useState(false);
   const [dicas, setDicas] = useState(0);
   const [escapou, setEscapou] = useState(false);
+  /** Objeto cujo nome aparece junto dele por alguns segundos depois do toque. */
+  const [rotulado, setRotulado] = useState<string | null>(null);
+  useEffect(() => {
+    if (!rotulado) return;
+    const fim = window.setTimeout(() => setRotulado(null), 3000);
+    return () => window.clearTimeout(fim);
+  }, [rotulado]);
+  useEffect(() => () => cancelarFala(), []);
+
+  function mostrarNome(id: string, nome: TextoPorIdioma) {
+    setRotulado(id);
+    falarTexto(t(nome, idioma), idioma);
+  }
 
   const objetos = [...sala.fontes, ...sala.extras];
   const noCodigo = (id: string) => rodada.codigo.find((f) => f.fonte.id === id);
@@ -84,6 +101,7 @@ export function MotorSala({ sala, idioma, aoSair }: { sala: Sala; idioma: Idioma
   function tocarObjeto(id: string) {
     const objeto = objetos.find((o) => o.id === id);
     if (!objeto) return;
+    mostrarNome(id, objeto.nome);
     if (destaque === id) setDestaque(null);
     if (resolvidos.includes(id)) {
       setAviso(t(TEXTOS.resolvido, idioma));
@@ -98,6 +116,7 @@ export function MotorSala({ sala, idioma, aoSair }: { sala: Sala; idioma: Idioma
   }
 
   function tocarSaida() {
+    mostrarNome('saida', sala.saida.nome);
     if (destaque === 'saida') setDestaque(null);
     setViuCadeado(true);
     setAviso(null);
@@ -250,6 +269,7 @@ export function MotorSala({ sala, idioma, aoSair }: { sala: Sala; idioma: Idioma
                 </span>
               )}
               {feito && <span className="selo-zona">{sorteada ? sorteada.numero : comIcones('✅')}</span>}
+              {rotulado === objeto.id && <span className={rotuloClasse(objeto.zona)}>{t(objeto.nome, idioma)}</span>}
             </button>
           );
         })}
@@ -265,6 +285,7 @@ export function MotorSala({ sala, idioma, aoSair }: { sala: Sala; idioma: Idioma
               {comIcones(sala.saida.emoji)}
             </span>
           )}
+          {rotulado === 'saida' && <span className={rotuloClasse(sala.saida.zona)}>{t(sala.saida.nome, idioma)}</span>}
         </button>
       </div>
 
