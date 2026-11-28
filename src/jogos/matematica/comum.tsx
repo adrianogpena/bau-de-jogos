@@ -1,4 +1,5 @@
 import { BarraJogo } from '../../compartilhado/BarraJogo';
+import { CartaoMenu } from '../../compartilhado/CartaoMenu';
 import type { ReactNode } from 'react';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
 import { comIcones } from '../../compartilhado/icones';
@@ -50,13 +51,13 @@ export function MenuNiveis<N extends string>({
       <BarraJogo idioma={idioma} aoVoltar={aoVoltar} titulo={comIcones(titulo)} instrucao={t(instrucao, idioma)} />
       <div className="grade-jogos">
         {niveis.map((n) => (
-          <button key={n.id} className="cartao-jogo cartao-historia" onClick={() => aoEscolher(n.id)}>
-            <span className="emoji-grande" aria-hidden="true">
-              {comIcones(n.emoji)}
-            </span>
-            <strong>{t(n.nome, idioma)}</strong>
-            <small>{t(n.resumo, idioma)}</small>
-          </button>
+          <CartaoMenu
+            key={n.id}
+            icone={comIcones(n.emoji)}
+            titulo={t(n.nome, idioma)}
+            descricao={t(n.resumo, idioma)}
+            aoClicar={() => aoEscolher(n.id)}
+          />
         ))}
       </div>
     </main>

@@ -1,3 +1,4 @@
+import { CartaoMenu } from '../../compartilhado/CartaoMenu';
 import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PropsJogo } from '../tipos';
@@ -207,12 +208,13 @@ export function Memoria({ idioma, aoVoltar }: PropsJogo) {
           <p className="instrucao">{t(TEXTOS.escolhaTamanho, idioma)}</p>
           <div className="grade-jogos">
             {TAMANHOS.map((tam) => (
-              <button key={tam.pares} className="cartao-jogo cartao-historia" onClick={() => setTamanho(tam)}>
-                <strong>
-                  {tam.colunas} × {tam.linhas}
-                </strong>
-                <small>{t(tam.resumo, idioma)}</small>
-              </button>
+              <CartaoMenu
+                key={tam.pares}
+                icone={comIcones('🃏')}
+                titulo={`${tam.colunas} × ${tam.linhas}`}
+                descricao={t(tam.resumo, idioma)}
+                aoClicar={() => setTamanho(tam)}
+              />
             ))}
           </div>
         </>
@@ -221,13 +223,13 @@ export function Memoria({ idioma, aoVoltar }: PropsJogo) {
           <p className="instrucao">{t(TEXTOS.instrucao, idioma)}</p>
           <div className="grade-jogos">
             {MODOS.map((m) => (
-              <button key={m.id} className="cartao-jogo cartao-historia" onClick={() => setModo(m.id)}>
-                <span className="emoji-grande" aria-hidden="true">
-                  {comIcones(m.emoji)}
-                </span>
-                <strong>{t(m.nome, idioma)}</strong>
-                <small>{t(m.resumo, idioma)}</small>
-              </button>
+              <CartaoMenu
+                key={m.id}
+                icone={comIcones(m.emoji)}
+                titulo={t(m.nome, idioma)}
+                descricao={t(m.resumo, idioma)}
+                aoClicar={() => setModo(m.id)}
+              />
             ))}
           </div>
         </>

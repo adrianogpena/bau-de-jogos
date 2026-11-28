@@ -1,3 +1,4 @@
+import { CartaoMenu } from '../../compartilhado/CartaoMenu';
 import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { type PointerEvent as EventoPonteiro, useEffect, useRef, useState } from 'react';
 import type { PropsJogo } from '../tipos';
@@ -151,10 +152,13 @@ export function Quebra({ idioma, aoVoltar }: PropsJogo) {
           <p className="instrucao">{t(TEXTOS.escolhaNivel, idioma)}</p>
           <div className="grade-jogos">
             {NIVEIS.map((n) => (
-              <button key={n} className="cartao-jogo cartao-historia" onClick={() => setNivel(n)}>
-                <strong>{t(TEXTOS_NIVEL[n].nome, idioma)}</strong>
-                <small>{t(GRADES[n].resumo, idioma)}</small>
-              </button>
+              <CartaoMenu
+                key={n}
+                icone={comIcones('🧩')}
+                titulo={t(TEXTOS_NIVEL[n].nome, idioma)}
+                descricao={t(GRADES[n].resumo, idioma)}
+                aoClicar={() => setNivel(n)}
+              />
             ))}
           </div>
         </>
@@ -163,10 +167,12 @@ export function Quebra({ idioma, aoVoltar }: PropsJogo) {
           <p className="instrucao">{t(TEXTOS.instrucao, idioma)}</p>
           <div className="grade-jogos">
             {IMAGENS.map((im) => (
-              <button key={im.id} className="cartao-jogo cartao-historia" onClick={() => setImagem(im)}>
-                <img className="miniatura-quebra" src={caminho(im.fundo)} alt="" draggable={false} />
-                <strong>{t(im.titulo, idioma)}</strong>
-              </button>
+              <CartaoMenu
+                key={im.id}
+                icone={<img className="miniatura-quebra" src={caminho(im.fundo)} alt="" draggable={false} />}
+                titulo={t(im.titulo, idioma)}
+                aoClicar={() => setImagem(im)}
+              />
             ))}
           </div>
         </>

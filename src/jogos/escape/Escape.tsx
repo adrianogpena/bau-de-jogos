@@ -1,3 +1,4 @@
+import { CartaoMenu } from '../../compartilhado/CartaoMenu';
 import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { useState } from 'react';
 import type { PropsJogo } from '../tipos';
@@ -38,18 +39,18 @@ export function Escape({ idioma, aoVoltar }: PropsJogo) {
       />
       <div className="grade-jogos">
         {SALAS.map((s) => (
-          <button key={s.id} className="cartao-jogo cartao-historia" onClick={() => setSala(s)}>
-            <span className="emoji-grande" aria-hidden="true">
-              {comIcones(s.emoji)}
-            </span>
-            <strong>{t(s.titulo, idioma)}</strong>
-            <small>{t(s.resumo, idioma)}</small>
-            {NIVEIS.filter((n) => estrelas[chaveEstrelas(s.id, n)]).map((n) => (
+          <CartaoMenu
+            key={s.id}
+            icone={comIcones(s.emoji)}
+            titulo={t(s.titulo, idioma)}
+            descricao={t(s.resumo, idioma)}
+            extra={NIVEIS.filter((n) => estrelas[chaveEstrelas(s.id, n)]).map((n) => (
               <small key={n}>
                 {t(TEXTOS_NIVEL[n].nome, idioma)} {comIcones('⭐'.repeat(estrelas[chaveEstrelas(s.id, n)]))}
               </small>
             ))}
-          </button>
+            aoClicar={() => setSala(s)}
+          />
         ))}
       </div>
     </main>

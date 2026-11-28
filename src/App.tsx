@@ -31,7 +31,11 @@ export function App() {
 
   if (jogoAtual) {
     const Componente = jogoAtual.componente;
-    return <Componente idioma={idioma} aoVoltar={() => setJogoAtualId(null)} />;
+    return (
+      <div className="jogo-cor" style={{ '--cor': jogoAtual.cor } as CSSProperties}>
+        <Componente idioma={idioma} aoVoltar={() => setJogoAtualId(null)} />
+      </div>
+    );
   }
 
   return (

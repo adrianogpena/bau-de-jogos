@@ -1,3 +1,4 @@
+import { CartaoMenu } from '../../compartilhado/CartaoMenu';
 import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { type CSSProperties, type PointerEvent as EventoPonteiro, useEffect, useMemo, useRef, useState } from 'react';
 import type { PropsJogo } from '../tipos';
@@ -194,13 +195,17 @@ export function Mapa({ idioma, aoVoltar }: PropsJogo) {
           <p className="instrucao">{t(modo === 'onde' ? TEXTOS.ondeInstrucao : TEXTOS.instrucao, idioma)}</p>
           <div className="grade-jogos">
             {MAPAS.map((m) => (
-              <button key={m.id} className="cartao-jogo cartao-historia" onClick={() => setEscolhido(m.id)}>
-                <svg className="miniatura-mapa" viewBox={`0 0 ${m.largura} ${m.altura}`} aria-hidden="true">
-                  <path d={m.miniatura} />
-                </svg>
-                <strong>{t(NOMES_MAPAS[m.id], idioma)}</strong>
-                <small>{preencher(t(TEXTOS.paises, idioma), { n: m.total })}</small>
-              </button>
+              <CartaoMenu
+                key={m.id}
+                icone={
+                  <svg className="miniatura-mapa" viewBox={`0 0 ${m.largura} ${m.altura}`} aria-hidden="true">
+                    <path d={m.miniatura} />
+                  </svg>
+                }
+                titulo={t(NOMES_MAPAS[m.id], idioma)}
+                descricao={preencher(t(TEXTOS.paises, idioma), { n: m.total })}
+                aoClicar={() => setEscolhido(m.id)}
+              />
             ))}
           </div>
         </>

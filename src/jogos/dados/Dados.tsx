@@ -1,3 +1,4 @@
+import { CartaoMenu } from '../../compartilhado/CartaoMenu';
 import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { useEffect, useRef, useState } from 'react';
 import type { PropsJogo } from '../tipos';
@@ -138,13 +139,13 @@ export function Dados({ idioma, aoVoltar }: PropsJogo) {
       />
       <div className="grade-jogos">
         {MODOS.map((m) => (
-          <button key={m.id} className="cartao-jogo cartao-historia" onClick={() => setModo(m.id)}>
-            <span className="emoji-grande" aria-hidden="true">
-              {comIcones(m.emoji)}
-            </span>
-            <strong>{t(m.nome, idioma)}</strong>
-            <small>{t(m.resumo, idioma)}</small>
-          </button>
+          <CartaoMenu
+            key={m.id}
+            icone={comIcones(m.emoji)}
+            titulo={t(m.nome, idioma)}
+            descricao={t(m.resumo, idioma)}
+            aoClicar={() => setModo(m.id)}
+          />
         ))}
       </div>
     </main>

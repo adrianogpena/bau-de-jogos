@@ -1,4 +1,5 @@
 import { BarraJogo } from './BarraJogo';
+import { CartaoMenu } from './CartaoMenu';
 import { type Idioma, type TextoPorIdioma, t } from './idioma';
 import { COLECOES, type Fabula } from './historias';
 import { comIcones } from '../compartilhado/icones';
@@ -41,15 +42,18 @@ export function EscolherFabula({
           <h2>{comIcones(t(colecao.titulo, idioma))}</h2>
           <div className="grade-jogos">
             {colecao.historias.map((fabula) => (
-              <button key={fabula.id} className="cartao-jogo cartao-historia" onClick={() => aoEscolher(fabula)}>
-                <span className="emoji-grande" aria-hidden="true">
-                  {comIcones(fabula.emoji)}
-                </span>
-                <strong>{t(fabula.titulo, idioma)}</strong>
-                <small>
-                  {fabula.paragrafos.length} {t(TEXTOS.paragrafos, idioma)}
-                </small>
-              </button>
+              <CartaoMenu
+                key={fabula.id}
+                pequeno
+                icone={comIcones(fabula.emoji)}
+                titulo={t(fabula.titulo, idioma)}
+                extra={
+                  <small>
+                    {fabula.paragrafos.length} {t(TEXTOS.paragrafos, idioma)}
+                  </small>
+                }
+                aoClicar={() => aoEscolher(fabula)}
+              />
             ))}
           </div>
         </section>

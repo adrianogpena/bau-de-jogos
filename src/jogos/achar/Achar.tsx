@@ -1,3 +1,4 @@
+import { CartaoMenu } from '../../compartilhado/CartaoMenu';
 import { PalavrasDaPartida } from '../../compartilhado/PalavrasDaPartida';
 import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
@@ -112,13 +113,13 @@ export function Achar({ idioma, aoVoltar }: PropsJogo) {
       <p className="instrucao">{t(INSTRUCOES[modo], idioma)}</p>
       <div className="grade-jogos">
         {CENAS.map((c) => (
-          <button key={c.id} className="cartao-jogo cartao-historia" onClick={() => setCena(c)}>
-            <span className="emoji-grande" aria-hidden="true">
-              {comIcones(c.emoji)}
-            </span>
-            <strong>{t(c.titulo, idioma)}</strong>
-            <small>{t(c.resumo, idioma)}</small>
-          </button>
+          <CartaoMenu
+            key={c.id}
+            icone={comIcones(c.emoji)}
+            titulo={t(c.titulo, idioma)}
+            descricao={t(c.resumo, idioma)}
+            aoClicar={() => setCena(c)}
+          />
         ))}
       </div>
     </main>

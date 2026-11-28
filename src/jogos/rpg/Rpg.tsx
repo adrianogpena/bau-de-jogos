@@ -1,3 +1,4 @@
+import { CartaoMenu } from '../../compartilhado/CartaoMenu';
 import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { useState } from 'react';
 import type { ComponentType } from 'react';
@@ -121,14 +122,14 @@ export function Rpg({ idioma, aoVoltar }: PropsJogo) {
 
       <section className="grade-jogos">
         {HISTORIAS.map((h) => (
-          <button key={h.id} className="cartao-jogo" onClick={() => setHistoriaId(h.id)}>
-            <span className="emoji-grande" aria-hidden="true">
-              {comIcones(h.emoji)}
-            </span>
-            <strong>{t(h.titulo, idioma)}</strong>
-            <span>{t(h.descricao, idioma)}</span>
-            <small>{comIcones(t(h.destaque, idioma))}</small>
-          </button>
+          <CartaoMenu
+            key={h.id}
+            icone={comIcones(h.emoji)}
+            titulo={t(h.titulo, idioma)}
+            descricao={t(h.descricao, idioma)}
+            extra={<small>{comIcones(t(h.destaque, idioma))}</small>}
+            aoClicar={() => setHistoriaId(h.id)}
+          />
         ))}
       </section>
     </main>
