@@ -251,7 +251,10 @@ def recortes(falas, marcas, total_segundos):
                 raise FrasesNaoBatem(f"não achei a palavra {fala.texto!r} na frase")
             w = alvo[-1]
             # folga no fim: palavras curtas ("uma", "duas") têm a duração marcada curta demais e saíam cortadas
-            resultado.append((max(0.0, w["inicio"] - 0.03), w["duracao"] + 0.15, True))
+            # palavra que começa em oclusiva (p, b, t, d, c, q, g): a pausa antes da explosão não deixa vestígio do "é", e o corte
+            # normal (~0,1 s depois da marca) comia o começo ("Pague" saía "ague")
+            antes = 0.12 if re.match(r"[pbtdcqg]", _limpa(fala.texto)) else 0.03
+            resultado.append((max(0.0, w["inicio"] - antes), w["duracao"] + 0.15, True))
         else:
             comeco = max(0.0, inicio - 0.05)
             resultado.append((comeco, None if fim is None else fim - comeco, False))

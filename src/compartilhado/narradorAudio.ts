@@ -152,7 +152,10 @@ class FalaAudio implements FalaNarrada {
     // palavra não tem pausa (o silêncio do fim é cortado na geração). Com vários pedaços (números) não há pausa a contar.
     const umAudio = pecas.length === 1;
     const palavras = [...this.texto.matchAll(/\S+/g)].map((m, i, todas) => {
-      let peso = m[0].length + 2;
+      // palavra com número ("2,50"): pesa o que é dito ("dois cinquenta"), não as letras escritas; sem isto o destaque
+      // chegava ao "€" uma ou duas palavras antes da voz
+      const ditas = /\d/.test(m[0]) ? pecasDaFala(m[0], this.idioma) : [];
+      let peso = ditas.length > 0 ? ditas.reduce((s, p) => s + p.length + 2, 0) : m[0].length + 2;
       if (umAudio && i < todas.length - 1) {
         if (FIM_DE_FRASE.test(m[0])) peso += PESO_PAUSA_FRASE;
         else if (VIRGULA.test(m[0])) peso += PESO_PAUSA_VIRGULA;
@@ -160,22 +163,40 @@ class FalaAudio implements FalaNarrada {
       return { inicio: m.index ?? 0, peso };
     });
     const totalPalavras = palavras.reduce((s, p) => s + p.peso, 0);
+    // a que pedaço de áudio cada palavra pertence (pelo meio da palavra na linha do tempo, com os mesmos pesos)
+    const inicioPeca: number[] = [];
+    pesos.reduce((s, p, i) => ((inicioPeca[i] = s / pesoTotal), s + p), 0);
+    const palavrasDaPeca: number[][] = pecas.map(() => []);
+    let somaPalavras = 0;
+    palavras.forEach((p, j) => {
+      const meio = (somaPalavras + p.peso / 2) / totalPalavras;
+      somaPalavras += p.peso;
+      let k = 0;
+      for (let i = 0; i < pecas.length; i++) if (inicioPeca[i] <= meio) k = i;
+      palavrasDaPeca[k].push(j);
+    });
     let ultima = -1;
     let indicePeca = 0;
-    let pesoAntes = 0;
     const acompanhar = () => {
       const audio = this.audio;
-      if (this.parada || !audio || !Number.isFinite(audio.duration) || audio.duration <= 0) {
+      if (this.parada || !audio || !Number.isFinite(audio.duration) || audio.duration <= 0 || audio.readyState < 3) {
         this.quadro = requestAnimationFrame(acompanhar);
         return;
       }
-      const fracao = (pesoAntes + (audio.currentTime / audio.duration) * pesos[indicePeca]) / pesoTotal;
-      let acumulado = 0;
-      let indice = 0;
-      for (let i = 0; i < palavras.length; i++) {
-        if (fracao * totalPalavras >= acumulado) indice = i;
-        acumulado += palavras[i].peso;
+      // cada pedaço só move o destaque entre as suas palavras e o destaque nunca volta: se a voz demora, ele espera
+      const lista = palavrasDaPeca[indicePeca];
+      if (lista.length === 0) {
+        this.quadro = requestAnimationFrame(acompanhar);
+        return;
       }
+      const alvo = Math.min(audio.currentTime / audio.duration, 1) * lista.reduce((s, j) => s + palavras[j].peso, 0);
+      let acumulado = 0;
+      let indice = lista[0];
+      for (const j of lista) {
+        if (alvo >= acumulado) indice = j;
+        acumulado += palavras[j].peso;
+      }
+      indice = Math.max(indice, ultima);
       if (indice !== ultima) {
         ultima = indice;
         this.onboundary?.({ name: 'word', charIndex: palavras[indice].inicio });
@@ -205,10 +226,16 @@ class FalaAudio implements FalaNarrada {
       reserva.falar();
     };
 
+    const urlDa = (texto: string) =>
+      `${import.meta.env.BASE_URL}audio/${this.idioma}/${this.voz.id}/t/${hashTexto(texto)}.mp3?t=${encodeURIComponent(texto)}`;
+    // pede já todos os pedaços: no servidor de testes os que ainda não existem são gerados ao mesmo tempo, em vez de um
+    // por vez a cada número (que fazia a voz travar no número na primeira vez)
+    for (let i = 1; i < pecas.length; i++) fetch(urlDa(pecas[i])).catch(() => {});
+
     const tocar = (i: number) => {
       indicePeca = i;
       const texto = pecas[i];
-      const url = `${import.meta.env.BASE_URL}audio/${this.idioma}/${this.voz.id}/t/${hashTexto(texto)}.mp3?t=${encodeURIComponent(texto)}`;
+      const url = urlDa(texto);
       const audio = new Audio(url);
       audio.preservesPitch = true;
       audio.playbackRate = VELOCIDADE_AUDIO;
@@ -221,7 +248,6 @@ class FalaAudio implements FalaNarrada {
       };
       audio.onended = () => {
         if (this.parada) return;
-        pesoAntes += pesos[i];
         if (i + 1 < pecas.length) {
           tocar(i + 1);
         } else {

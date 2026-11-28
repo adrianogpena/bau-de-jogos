@@ -7,6 +7,9 @@ import { FEMININAS_DEPOIS_DE_NUMERO, NUMERO_MAXIMO_NARRADO, fraseInteira, numero
  */
 function simbolosPorPalavras(texto: string): string {
   return texto
+    // "2,50 €. Dê o troco": com o ponto logo depois, a voz lia o € em inglês
+    .replace(/(?<![\d,])1\s*€(?=\s*[.,;:!?…])/g, '1 euro')
+    .replace(/€(?=\s*[.,;:!?…])/g, 'euros')
     .replace(/(?<=\d)\s*\+\s*(?=\d)|(?<![\p{L}\d])\+(?=\d)/gu, ' mais ')
     .replace(/(?<=\d)\s*=\s*(?=\d)/g, ' igual a ')
     .replace(/(?<=\d)\s*×\s*(?=\d)/g, ' vezes ')
