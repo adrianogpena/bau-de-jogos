@@ -1,5 +1,5 @@
 /** Lados dos dados usados nos jogos (ex.: lutas do RPG). */
-export type LadosDado = 4 | 6 | 8 | 10 | 12 | 20;
+export type LadosDado = 4 | 6 | 8 | 10 | 12 | 20 | 40;
 
 /** Rola um dado com a quantidade de lados informada. Devolve de 1 até `lados`. */
 export function rolarDado(lados: LadosDado): number {

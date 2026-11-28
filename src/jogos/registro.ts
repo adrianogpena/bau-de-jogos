@@ -6,6 +6,7 @@ import { Achar } from './achar/Achar';
 import { Mapa } from './mapa/Mapa';
 import { Memoria } from './memoria/Memoria';
 import { Quebra } from './quebra/Quebra';
+import { Dados } from './dados/Dados';
 
 /** Lista de todos os jogos. Para adicionar um jogo novo, registre-o aqui. */
 export const JOGOS: Jogo[] = [
@@ -92,5 +93,17 @@ export const JOGOS: Jogo[] = [
     etiqueta: { 'pt-PT': 'Lógica', 'pt-BR': 'Lógica' },
     cor: '#ee5a9c',
     componente: Quebra,
+  },
+  {
+    id: 'dados',
+    emoji: '🎲',
+    titulo: { 'pt-PT': 'Dados e contas', 'pt-BR': 'Dados e contas' },
+    descricao: {
+      'pt-PT': 'Rola os dados e faz somas e subtrações!',
+      'pt-BR': 'Role os dados e faça somas e subtrações!',
+    },
+    etiqueta: { 'pt-PT': 'Matemática', 'pt-BR': 'Matemática' },
+    cor: '#20c997',
+    componente: Dados,
   },
 ];

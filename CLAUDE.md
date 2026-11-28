@@ -96,6 +96,7 @@ src/
       Mapa.tsx           escolha do mapa e o quebra-cabeça: zonas fixas com as peças à espera, arrastar para o mapa
     memoria/             jogo 6: Jogo da memória (figuras iguais, figura e palavra, palavra e som; 3, 6 ou 8 pares)
     quebra/              jogo 7: Quebra-cabeça com os fundos das cenas e das salas (20, 48 ou 70 peças com encaixes; no difícil o fundo não mostra a imagem); arrastar e encaixar
+    dados/               jogo 8: Dados e contas (D40: somar 2 ou 3 dados, subtrair; 10 rodadas; usa `compartilhado/dados.ts`)
 public/                  ícones do app
 ```
 

@@ -250,7 +250,7 @@ Regras para não errar o conteúdo:
 - Ideia: a criança compra coisas e paga com moedas e notas; ou é a vendedora e dá o troco.
 - Lógica: **moeda por variante**: euros e cêntimos em pt-PT, reais e centavos em pt-BR, com as moedas e notas certas de cada um. Níveis: pagar o valor exato → escolher as moedas de mais de um jeito → dar troco.
 
-**47. Dados e contas** 🟢
+**47. Dados e contas** 🟢 ✅ feito
 - Ideia: rolar dois ou três dados e tocar no resultado da soma.
 - Lógica: usa `dados.ts`. Níveis: contar pintas → somar dois dados → somar três → subtrair. Pode ser o "treino" que prepara para o RPG.
 
@@ -434,4 +434,4 @@ Ideias com muito retorno e pouca coisa nova para produzir, porque usam imagens e
 - ~~31. Onde fica? e 24. Achar ouvindo~~: feitos.
 - ~~25. Achar pela sombra, 26. O que mudou? e 28. Cena que se esconde sozinha~~: feitos.
 - **9. Níveis de ajuda na escrita** e **12. Letra que falta**: abrem os jogos de palavras para crianças mais novas.
-- **47. Dados e contas**: primeiro jogo de matemática, com `dados.ts` pronto.
+- ~~47. Dados e contas~~: feito (`src/jogos/dados/`).
