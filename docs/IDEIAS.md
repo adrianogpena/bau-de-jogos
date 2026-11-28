@@ -143,11 +143,11 @@ Regras para não errar o conteúdo:
 - Ideia: sem lista escrita: o narrador diz o item e a criança procura. Para quem ainda não lê.
 - Lógica: usa os áudios de palavra que já existem; botão para repetir.
 
-**25. Achar pela sombra** 🟡
+**25. Achar pela sombra** 🟡 ✅ feito (modo "Achar pela sombra" em `achar/Achar.tsx`)
 - Ideia: a lista mostra só a silhueta preta de cada item.
 - Lógica: silhueta gerada da própria imagem do item (filtro CSS `brightness(0)`), sem imagem nova.
 
-**26. O que mudou?** 🟡
+**26. O que mudou?** 🟡 ✅ feito (`achar/Mudou.tsx`)
 - Ideia: a cena aparece, some, e volta com 3 coisas diferentes (um item sumiu, outro mudou de lugar, outro apareceu).
 - Lógica: como os itens são camadas soltas em %, dá para sortear as mudanças sem desenhar nada. Jogo de memória visual com as cenas que já temos.
 
@@ -155,7 +155,7 @@ Regras para não errar o conteúdo:
 - Ideia: "Quantas maçãs há?" A criança toca em cada uma e depois escolhe o número.
 - Lógica: itens repetidos espalhados por sorteio em posições válidas da cena; a quantidade muda a cada rodada.
 
-**28. Cena que se esconde sozinha** 🟡
+**28. Cena que se esconde sozinha** 🟡 ✅ feito (`posicoes` sorteadas a cada rodada em `achar/sorteio.ts`)
 - Ideia: os itens mudam de lugar a cada partida, para a cena não ser decorada.
 - Lógica: cada item tem várias posições possíveis (`lugares: [...]`) e o jogo sorteia uma. Aumenta muito a vida útil de cada cena.
 
@@ -432,6 +432,6 @@ Ideias com muito retorno e pouca coisa nova para produzir, porque usam imagens e
 
 - ~~57. Jogo da memória e 58. Quebra-cabeça de imagens~~: feitos (`src/jogos/memoria/`, `src/jogos/quebra/`).
 - ~~31. Onde fica? e 24. Achar ouvindo~~: feitos.
-- **25. Achar pela sombra**, **26. O que mudou?** e **28. Cena que se esconde sozinha**: multiplicam a vida das cenas atuais.
+- ~~25. Achar pela sombra, 26. O que mudou? e 28. Cena que se esconde sozinha~~: feitos.
 - **9. Níveis de ajuda na escrita** e **12. Letra que falta**: abrem os jogos de palavras para crianças mais novas.
 - **47. Dados e contas**: primeiro jogo de matemática, com `dados.ts` pronto.

@@ -2358,3 +2358,9 @@ span.carta-puzzle {
     width: 140px;
   }
 }
+
+/* achar pela sombra e o que mudou */
+.sombra-achar { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; padding: 6px; border-radius: 20px; }
+.sombra-achar img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0); pointer-events: none; }
+.marca-mudou { border: 3px dashed var(--ouro); background: rgba(255, 201, 77, 0.25); font-size: 2rem; font-weight: 800; }
+.cena-tapada { position: absolute; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(30, 30, 50, 0.92); font-size: 9rem; font-weight: 800; }

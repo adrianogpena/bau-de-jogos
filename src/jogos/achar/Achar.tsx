@@ -5,7 +5,9 @@ import { somAcerto, somTentarDeNovo } from '../../compartilhado/som';
 import { falarTexto } from '../../compartilhado/TextoNarrado';
 import { cancelarFala } from '../../compartilhado/narradorAudio';
 import { CENAS } from './cenas';
-import type { AreaLivre, Cena, ItemCena, Posicao } from './tipos';
+import type { Cena, ItemCena } from './tipos';
+import { embaralhar, sortearPosicoes } from './sorteio';
+import { Mudou } from './Mudou';
 import { Icone, comIcones } from '../../compartilhado/icones';
 
 const TEXTOS = {
@@ -41,6 +43,16 @@ const TEXTOS = {
     'pt-BR': 'Ouça o nome e toque na coisa escondida na imagem.',
   },
   ouvir: { 'pt-PT': 'Ouvir outra vez', 'pt-BR': 'Ouvir de novo' },
+  modoSombra: { 'pt-PT': 'Achar pela sombra', 'pt-BR': 'Achar pela sombra' },
+  modoMudou: { 'pt-PT': 'O que mudou?', 'pt-BR': 'O que mudou?' },
+  instrucaoSombra: {
+    'pt-PT': 'Vê a sombra e toca na coisa escondida na imagem.',
+    'pt-BR': 'Veja a sombra e toque na coisa escondida na imagem.',
+  },
+  instrucaoMudou: {
+    'pt-PT': 'Olha bem para a cena. Depois, descobre o que mudou.',
+    'pt-BR': 'Olhe bem para a cena. Depois, descubra o que mudou.',
+  },
   dicasUsadas: { 'pt-PT': 'Dicas usadas: {n}', 'pt-BR': 'Dicas usadas: {n}' },
 } satisfies Record<string, TextoPorIdioma>;
 
@@ -52,63 +64,29 @@ const VIDAS = 5;
 
 const caminho = (arquivo: string) => `${import.meta.env.BASE_URL}${arquivo}`;
 
-function embaralhar<T>(lista: T[]): T[] {
-  const copia = [...lista];
-  for (let i = copia.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copia[i], copia[j]] = [copia[j], copia[i]];
-  }
-  return copia;
-}
+type ModoAchar = 'ler' | 'ouvir' | 'sombra' | 'mudou';
 
-/** Item com o lugar sorteado para esta rodada. */
-interface ItemPosto {
-  item: ItemCena;
-  pos: Required<Pick<Posicao, 'x' | 'y' | 'camada' | 'giro'>>;
-}
+const MODOS: [ModoAchar, TextoPorIdioma, string][] = [
+  ['ler', TEXTOS.modoLer, ''],
+  ['ouvir', TEXTOS.modoOuvir, '🔊 '],
+  ['sombra', TEXTOS.modoSombra, '🌑 '],
+  ['mudou', TEXTOS.modoMudou, '🔍 '],
+];
 
-/** Sorteia a posição de cada item entre as permitidas, sem nunca sobrepor outro item. */
-function sortearPosicoes(itens: ItemCena[], alvos: ItemCena[], area?: AreaLivre): ItemPosto[] {
-  const postos: ItemPosto[] = [];
-  const sobrepoe = (x: number, y: number, largura: number) =>
-    postos.some((o) => {
-      const meio = (largura + o.item.largura) / 2;
-      return Math.abs(x - o.pos.x) < meio && Math.abs(y - o.pos.y) < meio * 1.33;
-    });
-  const pos = (p: Posicao) => ({ x: p.x, y: p.y, camada: p.camada ?? 0, giro: p.giro ?? Math.round(Math.random() * 20 - 10) });
-
-  // Alvos primeiro (precisam ficar tocáveis); dentro de cada grupo, quem tem menos opções escolhe antes.
-  const grupo = (lista: ItemCena[]) => embaralhar(lista).sort((a, b) => a.posicoes.length - b.posicoes.length);
-  const enfeites = itens.filter((i) => !alvos.includes(i));
-  for (const item of [...grupo(alvos), ...grupo(enfeites)]) {
-    const eAlvo = alvos.includes(item);
-    const livres = item.posicoes.filter((p) => !sobrepoe(p.x, p.y, item.largura));
-    if (livres.length > 0) {
-      postos.push({ item, pos: pos(livres[Math.floor(Math.random() * livres.length)]) });
-      continue;
-    }
-    // Sem lugar livre entre os permitidos: tenta um ponto livre qualquer da área.
-    let achou: Posicao | null = null;
-    if (area) {
-      for (let t = 0; t < 300 && !achou; t++) {
-        const x = area.x1 + Math.random() * (area.x2 - area.x1);
-        const y = area.y1 + Math.random() * (area.y2 - area.y1);
-        if (!sobrepoe(x, y, item.largura)) achou = { x: Math.round(x), y: Math.round(y) };
-      }
-    }
-    if (achou) postos.push({ item, pos: pos(achou) });
-    // Sem lugar nenhum: o enfeite some desta rodada; o alvo vai para um lugar permitido (nunca falta).
-    else if (eAlvo) postos.push({ item, pos: pos(item.posicoes[Math.floor(Math.random() * item.posicoes.length)]) });
-  }
-  return postos;
-}
+const INSTRUCOES: Record<ModoAchar, TextoPorIdioma> = {
+  ler: TEXTOS.instrucao,
+  ouvir: TEXTOS.instrucaoOuvir,
+  sombra: TEXTOS.instrucaoSombra,
+  mudou: TEXTOS.instrucaoMudou,
+};
 
 /** Jogo de achar itens escondidos em cenas. As cenas ficam em `cenas/`. */
 export function Achar({ idioma, aoVoltar }: PropsJogo) {
   const [cena, setCena] = useState<Cena | null>(null);
-  const [ouvindo, setOuvindo] = useState(false);
+  const [modo, setModo] = useState<ModoAchar>('ler');
 
-  if (cena) return <CenaJogavel key={cena.id} cena={cena} idioma={idioma} ouvindo={ouvindo} aoSair={() => setCena(null)} />;
+  if (cena && modo === 'mudou') return <Mudou key={cena.id} cena={cena} idioma={idioma} aoSair={() => setCena(null)} />;
+  if (cena) return <CenaJogavel key={cena.id} cena={cena} idioma={idioma} modo={modo} aoSair={() => setCena(null)} />;
 
   return (
     <main className="tela tela-centro">
@@ -119,14 +97,13 @@ export function Achar({ idioma, aoVoltar }: PropsJogo) {
       </header>
       <h1><Icone id="menu/jogo-achar" /> {t(TEXTOS.titulo, idioma)}</h1>
       <div className="barra-modos">
-        <button className={`botao ${ouvindo ? 'botao-secundario' : ''}`} aria-pressed={!ouvindo} onClick={() => setOuvindo(false)}>
-          {t(TEXTOS.modoLer, idioma)}
-        </button>
-        <button className={`botao ${ouvindo ? '' : 'botao-secundario'}`} aria-pressed={ouvindo} onClick={() => setOuvindo(true)}>
-          🔊 {t(TEXTOS.modoOuvir, idioma)}
-        </button>
+        {MODOS.map(([id, texto, icone]) => (
+          <button key={id} className={`botao ${modo === id ? '' : 'botao-secundario'}`} aria-pressed={modo === id} onClick={() => setModo(id)}>
+            {icone}{t(texto, idioma)}
+          </button>
+        ))}
       </div>
-      <p>{t(ouvindo ? TEXTOS.instrucaoOuvir : TEXTOS.instrucao, idioma)}</p>
+      <p>{t(INSTRUCOES[modo], idioma)}</p>
       <div className="grade-jogos">
         {CENAS.map((c) => (
           <button key={c.id} className="cartao-jogo cartao-historia" onClick={() => setCena(c)}>
@@ -142,7 +119,9 @@ export function Achar({ idioma, aoVoltar }: PropsJogo) {
   );
 }
 
-function CenaJogavel({ cena, idioma, ouvindo, aoSair }: { cena: Cena; idioma: Idioma; ouvindo: boolean; aoSair: () => void }) {
+function CenaJogavel({ cena, idioma, modo, aoSair }: { cena: Cena; idioma: Idioma; modo: ModoAchar; aoSair: () => void }) {
+  const ouvindo = modo === 'ouvir';
+  const sombra = modo === 'sombra';
   const [rodada, setRodada] = useState(0);
   const [achados, setAchados] = useState<string[]>([]);
   const [dica, setDica] = useState<string | null>(null);
@@ -260,7 +239,12 @@ function CenaJogavel({ cena, idioma, ouvindo, aoSair }: { cena: Cena; idioma: Id
             🔊 {t(TEXTOS.ouvir, idioma)}
           </button>
         )}
-        {!ouvindo && visiveis.map((a) => (
+        {sombra && visiveis.map((a) => (
+          <span key={a.id} className="palavra-achar sombra-achar" role="img" aria-label={t(TEXTOS.modoSombra, idioma)}>
+            <img src={caminho(a.imagem)} alt="" draggable={false} />
+          </span>
+        ))}
+        {!ouvindo && !sombra && visiveis.map((a) => (
           <span key={a.id} className="palavra-achar">
             {t(a.palavra, idioma)}
           </span>
