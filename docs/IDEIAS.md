@@ -246,15 +246,15 @@ Regras para não errar o conteúdo:
 
 ### Números e contas
 
-**46. Loja de brinquedos (dinheiro)** 🟡
+**46. Loja de brinquedos (dinheiro)** 🟡 ✅ feito
 - Ideia: a criança compra coisas e paga com moedas e notas; ou é a vendedora e dá o troco.
-- Lógica: **moeda por variante**: euros e cêntimos em pt-PT, reais e centavos em pt-BR, com as moedas e notas certas de cada um. Níveis: pagar o valor exato → escolher as moedas de mais de um jeito → dar troco.
+- Lógica: **dinheiro sempre em euros (€)**, nas duas variantes (decisão do usuário, vale para os jogos futuros). Níveis: pagar o valor exato → escolher as moedas de mais de um jeito → dar troco.
 
 **47. Dados e contas** 🟢 ✅ feito
 - Ideia: rolar dois ou três dados e tocar no resultado da soma.
 - Lógica: usa `dados.ts`. Níveis: contar pintas → somar dois dados → somar três → subtrair. Pode ser o "treino" que prepara para o RPG.
 
-**48. Balança dos números** 🟡
+**48. Balança dos números** 🟡 ✅ feito
 - Ideia: equilibrar a balança pondo pesos: de um lado `7`, do outro a criança põe `3 + 4`.
 - Lógica: sorteia o alvo e os pesos disponíveis garantindo que existe solução. Introduz igualdade sem falar em "equação".
 
@@ -266,7 +266,7 @@ Regras para não errar o conteúdo:
 - Ideia: clientes pedem "metade de queijo e metade de cogumelos", "um quarto com azeitonas".
 - Lógica: pizza dividida em 2, 4 ou 8 fatias; a criança pinta as fatias com o ingrediente. Confere a contagem de fatias por ingrediente.
 
-**51. Relógio** 🟡
+**51. Relógio** 🟡 ✅ feito
 - Ideia: acertar os ponteiros na hora pedida, ou ler a hora e escolher.
 - Lógica: ponteiros arrastáveis que encaixam de 5 em 5 minutos. Níveis: hora cheia → meia hora → quartos → minutos. Liga com a rotina ("hora do `pequeno-almoço`" / "hora do `café da manhã`").
 
@@ -434,4 +434,4 @@ Ideias com muito retorno e pouca coisa nova para produzir, porque usam imagens e
 - ~~31. Onde fica? e 24. Achar ouvindo~~: feitos.
 - ~~25. Achar pela sombra, 26. O que mudou? e 28. Cena que se esconde sozinha~~: feitos.
 - ~~9. Níveis de ajuda na escrita e 12. Letra que falta: abrem os jogos de palavras para crianças mais novas~~: feitos.
-- ~~47. Dados e contas~~: feito (`src/jogos/dados/`).
+- ~~47. Dados e contas, 46. Loja de brinquedos, 48. Balança dos números e 51. Relógio~~: feitos (`src/jogos/dados/` e `src/jogos/matematica/`, juntos no menu Matemática).

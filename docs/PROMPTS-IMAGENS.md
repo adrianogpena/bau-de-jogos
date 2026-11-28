@@ -34,3 +34,7 @@ O tamanho da imagem define quantas cabem num prompt. Mais objetos por imagem = m
 - O prompt inteiro, em inglês, num bloco de código, começando pelo estilo único e terminando com o formato (ex.: `4:3 landscape.`).
 - Se há substituto temporário em uso (regra do `CLAUDE.md`), uma linha `- **Substituto:** <arquivo ou emoji>`, para saber o que trocar quando a imagem chegar.
 - Ao adicionar a imagem ao projeto: troque o substituto, rode `npm run typecheck`/`npm run build` se mudou código, e **apague a entrada** daqui.
+
+## Fila
+
+(vazia)

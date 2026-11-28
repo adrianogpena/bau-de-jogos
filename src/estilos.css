@@ -2495,3 +2495,234 @@ span.carta-puzzle {
   font-family: var(--fonte-titulo);
   font-size: 2.4rem;
 }
+
+/* ---------- Matemática: loja, balança e relógio ---------- */
+.mesa-matematica {
+  gap: 14px;
+  padding-top: 2vh;
+}
+
+.vitrine-loja {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.brinquedo-loja .icone-texto {
+  width: 84px;
+  height: 84px;
+}
+
+.preco-loja {
+  padding: 8px 20px;
+  border-radius: 16px;
+  background: #fff;
+  color: #2b2b3d;
+  font-family: var(--fonte-titulo);
+  font-size: 2.2rem;
+}
+
+.entregue-loja {
+  font-size: 1.3rem;
+}
+
+.bandeja-dinheiro,
+.estoque-dinheiro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 720px);
+}
+
+.bandeja-dinheiro {
+  min-height: 92px;
+  padding: 8px 14px;
+  border: 3px dashed rgba(255, 255, 255, 0.45);
+  border-radius: 20px;
+}
+
+.total-bandeja {
+  margin-left: auto;
+  font-family: var(--fonte-titulo);
+  font-size: 1.8rem;
+}
+
+.peca-dinheiro {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  height: 88px;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.peca-nota {
+  min-width: 136px;
+}
+
+.peca-dinheiro img {
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+
+.valor-peca {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #2b2b3d;
+  font-family: var(--fonte-titulo);
+  font-size: 1.15rem;
+  text-shadow: 0 0 4px #fff, 0 0 4px #fff;
+  pointer-events: none;
+}
+
+.peca-dinheiro:disabled {
+  opacity: 0.45;
+}
+
+.balanca {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 720px);
+  padding-top: 24px;
+}
+
+.balanca-barra {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  height: 150px;
+  border-bottom: 10px solid #d9a10b;
+  border-radius: 6px;
+  transform-origin: 50% 100%;
+  transition: transform 0.6s ease;
+}
+
+.prato {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  width: 44%;
+  min-height: 84px;
+  padding: 6px;
+  border-bottom: 8px solid #7c5cff;
+  border-radius: 0 0 24px 24px;
+  transition: transform 0.6s ease;
+}
+
+.balanca-pe {
+  width: 28px;
+  height: 56px;
+  margin-top: -4px;
+  background: #d9a10b;
+  border-radius: 0 0 8px 8px;
+}
+
+.estoque-pesos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: min(100%, 720px);
+}
+
+.peso {
+  min-width: 64px;
+  min-height: 64px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px 14px 18px 18px;
+  color: #fff;
+  font-family: var(--fonte-titulo);
+  font-size: 1.8rem;
+  box-shadow: var(--sombra);
+  touch-action: manipulation;
+}
+
+.peso:disabled {
+  opacity: 0.4;
+}
+
+.prato-esquerdo .peso:disabled,
+.prato-direito .peso:disabled {
+  opacity: 1;
+}
+
+.peso-cor0 { background: #ff6b81; }
+.peso-cor1 { background: #4dabf7; }
+.peso-cor2 { background: #20c997; }
+.peso-cor3 { background: #ff9f43; }
+.peso-cor4 { background: #7c5cff; }
+
+.relogio {
+  width: min(70vw, 42vh, 340px);
+  height: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.mostrador {
+  fill: #fff;
+  stroke: #7c5cff;
+  stroke-width: 6;
+}
+
+.marca-grande {
+  stroke: #2b2b3d;
+  stroke-width: 3;
+}
+
+.marca-pequena {
+  stroke: #9a9ab0;
+  stroke-width: 1.2;
+}
+
+.numero-relogio {
+  fill: #2b2b3d;
+  font-family: var(--fonte-titulo);
+  font-size: 17px;
+}
+
+.ponteiro-hora,
+.ponteiro-minuto {
+  stroke-linecap: round;
+}
+
+.ponteiro-hora {
+  stroke: #ff6b81;
+  stroke-width: 9;
+}
+
+.ponteiro-minuto {
+  stroke: #4dabf7;
+  stroke-width: 6;
+}
+
+.ponteiro-ativo {
+  stroke-opacity: 0.7;
+}
+
+.ponteiro-centro {
+  fill: #2b2b3d;
+}
+
+.relogio-arrastavel {
+  cursor: grab;
+}

@@ -37,6 +37,10 @@ Cada história mostra **4 personagens** (2 masculinos e 2 femininos), cada um co
 
 Esta tabela é um ponto de partida, não uma lista completa. Revise sempre o texto novo com as duas variantes em mente.
 
+### Dinheiro
+
+Qualquer jogo que mostre dinheiro usa o símbolo do **euro (€)** nas duas variantes (ex.: `2,50 €`), nunca reais. Decisão do usuário.
+
 ## Imagens novas
 
 Sempre que o trabalho precisar de uma **imagem nova** (cenário, personagem, item, ícone...), primeiro **procure no banco de imagens** (`public/imagens/`) se já existe uma que sirva. Se **nenhuma** serve, **crie um prompt novo** em `docs/PROMPTS-IMAGENS.md`, para o usuário gerar quando puder, e avise-o.
@@ -96,7 +100,8 @@ src/
       Mapa.tsx           escolha do mapa e o quebra-cabeça: zonas fixas com as peças à espera, arrastar para o mapa
     memoria/             jogo 6: Jogo da memória (figuras iguais, figura e palavra, palavra e som; 3, 6 ou 8 pares)
     quebra/              jogo 7: Quebra-cabeça com os fundos das cenas e das salas (20, 48 ou 70 peças com encaixes; no difícil o fundo não mostra a imagem); arrastar e encaixar
-    dados/               jogo 8: Dados e contas (D40: somar 2 ou 3 dados, subtrair; 10 rodadas; usa `compartilhado/dados.ts`)
+    matematica/          jogo 8: Matemática (menu com 4 jogos: Dados e contas (`dados/`), Loja de brinquedos, Balança dos números, Relógio); `comum.tsx` tem o menu de níveis e a tela de partida
+    dados/               Dados e contas (D40: somar 2 ou 3 dados, subtrair; 10 rodadas; usa `compartilhado/dados.ts`)
 public/                  ícones do app
 ```
 
