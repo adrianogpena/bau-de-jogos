@@ -10,6 +10,7 @@ import type { Cena, ItemCena } from './tipos';
 import { embaralhar, sortearPosicoes } from './sorteio';
 import { Mudou } from './Mudou';
 import { Icone, comIcones } from '../../compartilhado/icones';
+import { AlternaPainel, usePainelRecolhivel } from '../../compartilhado/AlternaPainel';
 
 const TEXTOS = {
   voltar: { 'pt-PT': 'Voltar', 'pt-BR': 'Voltar' },
@@ -127,6 +128,7 @@ function CenaJogavel({ cena, idioma, modo, aoSair }: { cena: Cena; idioma: Idiom
   const ouvindo = modo === 'ouvir';
   const sombra = modo === 'sombra';
   const [rodada, setRodada] = useState(0);
+  const [painelRecolhido, alternarPainel] = usePainelRecolhivel('achar');
   const [achados, setAchados] = useState<string[]>([]);
   const [dica, setDica] = useState<string | null>(null);
   const [dicas, setDicas] = useState(0);
@@ -202,7 +204,7 @@ function CenaJogavel({ cena, idioma, modo, aoSair }: { cena: Cena; idioma: Idiom
   };
 
   return (
-    <main className="tela tela-achar">
+    <main className={`tela tela-achar${painelRecolhido ? ' painel-recolhido' : ''}`}>
       <header className="barra-sala">
         <button className="botao botao-secundario" onClick={aoSair}>
           ← {t(TEXTOS.voltar, idioma)}
@@ -237,6 +239,13 @@ function CenaJogavel({ cena, idioma, modo, aoSair }: { cena: Cena; idioma: Idiom
       </header>
 
       <section className="lista-achar" aria-label={t(TEXTOS.procura, idioma)}>
+        <AlternaPainel
+          recolhido={painelRecolhido}
+          aoAlternar={alternarPainel}
+          icone="🔍"
+          resumo={`${achados.length}/${alvos.length}`}
+          rotulo={t(TEXTOS.procura, idioma)}
+        />
         <b>{t(TEXTOS.procura, idioma)}</b>
         {ouvindo && procurado && (
           <button className="botao" onClick={() => falarTexto(t(procurado.palavra, idioma), idioma)}>
@@ -284,7 +293,7 @@ function CenaJogavel({ cena, idioma, modo, aoSair }: { cena: Cena; idioma: Idiom
           })}
       </div>
 
-      <p className="mensagem-sala" role="status">
+      <p className={`mensagem-sala${aviso ? '' : ' mensagem-vazia'}`} role="status">
         {aviso ? comIcones(aviso) : ' '}
       </p>
 

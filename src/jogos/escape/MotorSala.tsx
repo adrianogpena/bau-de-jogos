@@ -1,4 +1,5 @@
 import { BarraJogo } from '../../compartilhado/BarraJogo';
+import { AlternaPainel, usePainelRecolhivel } from '../../compartilhado/AlternaPainel';
 import { type CSSProperties, type ReactNode, useState } from 'react';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
 import { TextoNarrado } from '../../compartilhado/TextoNarrado';
@@ -53,6 +54,7 @@ const estiloZona = (z: Zona): CSSProperties => ({
 export function MotorSala({ sala, idioma, aoSair }: { sala: Sala; idioma: Idioma; aoSair: () => void }) {
   const [nivel, setNivel] = useState<Nivel | null>(null);
   const [rodada, setRodada] = useState(() => sortearRodada(sala, 'facil'));
+  const [painelRecolhido, alternarPainel] = usePainelRecolhivel('escape');
   const [resolvidos, setResolvidos] = useState<string[]>([]);
   const [aberto, setAberto] = useState<Aberto>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -216,7 +218,7 @@ export function MotorSala({ sala, idioma, aoSair }: { sala: Sala; idioma: Idioma
       .join(' ');
 
   return (
-    <main className="tela tela-sala">
+    <main className={`tela tela-sala${painelRecolhido ? ' painel-recolhido' : ''}`}>
       <header className="barra-jogo barra-sala">
         <button className="botao botao-secundario" onClick={aoSair}>
           ← {t(TEXTOS.voltar, idioma)}
@@ -266,11 +268,18 @@ export function MotorSala({ sala, idioma, aoSair }: { sala: Sala; idioma: Idioma
         </button>
       </div>
 
-      <p className="mensagem mensagem-sala" aria-live="polite">
+      <p className={`mensagem mensagem-sala${aviso ? '' : ' mensagem-vazia'}`} aria-live="polite">
         {aviso ? comIcones(aviso) : null}
       </p>
 
       <section className="painel-sala">
+        <AlternaPainel
+          recolhido={painelRecolhido}
+          aoAlternar={alternarPainel}
+          icone="🔒"
+          resumo={`${rodada.codigo.filter((f) => resolvidos.includes(f.fonte.id)).length}/${rodada.codigo.length}`}
+          rotulo={t(TEXTOS.cadeado, idioma)}
+        />
         <strong>{t(TEXTOS.cadeado, idioma)}</strong>
         {viuCadeado ? (
           <div className="cadeado-sala">

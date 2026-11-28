@@ -1356,6 +1356,12 @@ p {
   gap: 12px;
 }
 
+.painel-sala .progresso {
+  border-radius: 16px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .cadeado-sala {
   display: flex;
   flex-wrap: wrap;
@@ -1694,6 +1700,81 @@ p {
   .tela-achar > .lista-achar {
     align-content: flex-start;
     justify-content: flex-start;
+  }
+
+  .alterna-painel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 64px;
+    min-height: 64px;
+    margin-left: auto;
+    padding: 4px;
+    border: 2px solid var(--borda);
+    border-radius: 16px;
+    background: var(--painel);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .alterna-seta {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .alterna-icone {
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+
+  .alterna-resumo {
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+
+  .painel-recolhido {
+    grid-template-columns: minmax(0, 1fr) 84px;
+  }
+
+  .painel-recolhido > .lista-achar > :not(.alterna-painel),
+  .painel-recolhido > .painel-sala > :not(.alterna-painel) {
+    display: none;
+  }
+
+  .painel-recolhido > .lista-achar,
+  .painel-recolhido > .painel-sala {
+    align-items: center;
+  }
+
+  .painel-recolhido > .lista-achar .alterna-painel,
+  .painel-recolhido > .painel-sala .alterna-painel {
+    margin-left: 0;
+  }
+
+  .painel-recolhido > .mensagem-sala {
+    position: fixed;
+    left: 50%;
+    bottom: 12px;
+    z-index: 20;
+    max-width: 80vw;
+    padding: 10px 20px;
+    border-radius: 16px;
+    background: var(--painel);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .painel-recolhido > .mensagem-vazia {
+    display: none;
+  }
+}
+
+@media not ((orientation: landscape) and (min-width: 700px)) {
+  .alterna-painel {
+    display: none;
   }
 }
 
