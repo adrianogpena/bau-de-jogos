@@ -278,3 +278,12 @@ export function criarFala(texto: string, idioma: Idioma, opcoes: OpcoesAparelho)
   const voz = vozEscolhida(idioma);
   return voz ? new FalaAudio(texto, idioma, voz, opcoes) : new FalaAparelho(texto, idioma, opcoes);
 }
+
+/** Pede já os áudios de um texto, para a fala sair sem demora quando for tocada (fica no cache do navegador). */
+export function preCarregarFala(texto: string, idioma: Idioma): void {
+  const voz = vozEscolhida(idioma);
+  if (!voz) return;
+  for (const peca of pecasDaFala(texto, idioma)) {
+    fetch(`${import.meta.env.BASE_URL}audio/${idioma}/${voz.id}/t/${hashTexto(peca)}.mp3?t=${encodeURIComponent(peca)}`).catch(() => {});
+  }
+}

@@ -5,7 +5,7 @@ import type { PropsJogo } from '../tipos';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
 import { somAcerto, somTentarDeNovo } from '../../compartilhado/som';
 import { falarTexto } from '../../compartilhado/TextoNarrado';
-import { cancelarFala } from '../../compartilhado/narradorAudio';
+import { cancelarFala, preCarregarFala } from '../../compartilhado/narradorAudio';
 import { CENAS } from './cenas';
 import type { Cena, ItemCena } from './tipos';
 import { embaralhar, sortearPosicoes } from './sorteio';
@@ -163,6 +163,10 @@ function CenaJogavel({ cena, idioma, modo, aoSair }: { cena: Cena; idioma: Idiom
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [procurado?.id, rodada, idioma]);
   useEffect(() => () => cancelarFala(), []);
+  useEffect(() => {
+    if (!ouvindo) for (const a of alvos) preCarregarFala(t(a.palavra, idioma), idioma);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alvos, idioma]);
 
   function tocarItem(item: ItemCena) {
     if (achados.includes(item.id)) return;
@@ -171,6 +175,7 @@ function CenaJogavel({ cena, idioma, modo, aoSair }: { cena: Cena; idioma: Idiom
       if (dica === item.id) setDica(null);
       setAviso(preencher(t(TEXTOS.achou, idioma), { palavra: t(item.palavra, idioma) }));
       somAcerto();
+      if (!ouvindo) window.setTimeout(() => falarTexto(t(item.palavra, idioma), idioma), 350);
     } else {
       setQuebrando(vidas - 1);
       setVidas((v) => Math.max(0, v - 1));
@@ -275,6 +280,7 @@ function CenaJogavel({ cena, idioma, modo, aoSair }: { cena: Cena; idioma: Idiom
               top: `${pos.y}%`,
               '--largura': `${item.largura}%`,
               zIndex: pos.camada,
+              '--giro': `${pos.giro}deg`,
               transform: `translate(-50%, -50%) rotate(${pos.giro}deg)`,
             } as CSSProperties;
             return (
@@ -289,6 +295,7 @@ function CenaJogavel({ cena, idioma, modo, aoSair }: { cena: Cena; idioma: Idiom
                 aria-label={t(item.palavra, idioma)}
               >
                 <img src={caminho(item.imagem)} alt="" draggable={false} />
+                {achado && <span className="rotulo-achado">{t(item.palavra, idioma)}</span>}
               </button>
             );
           })}
