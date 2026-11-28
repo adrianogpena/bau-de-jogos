@@ -2186,15 +2186,34 @@ span.carta-puzzle {
 .tela-memoria {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  height: 100dvh;
+  min-height: 0;
+  padding-block: 12px;
 }
 
-.grade-memoria {
+.area-memoria {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  place-content: center;
+}
+
+.tela-memoria .grade-memoria {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), var(--lado));
+  grid-auto-rows: var(--lado);
   gap: 10px;
-  width: min(100%, calc((100vh - 230px) * var(--colunas) / var(--linhas)));
-  margin-inline: auto;
+  width: max-content;
+  max-width: none;
+}
+
+.tela-memoria .mensagem-sala {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.6rem;
+  margin: 0;
 }
 
 .carta-memoria {
@@ -2202,8 +2221,10 @@ span.carta-puzzle {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 1;
-  min-height: 64px;
+  width: var(--lado);
+  height: var(--lado);
+  min-height: 0;
+  aspect-ratio: auto;
   padding: 6px;
   overflow: hidden;
   border: 3px solid var(--borda);
@@ -2242,10 +2263,10 @@ span.carta-puzzle {
 }
 
 .palavra-carta {
-  font-size: clamp(0.9rem, 3.2vw, 1.5rem);
+  font-size: var(--fonte-carta);
   font-weight: 700;
   text-align: center;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .som-carta {
