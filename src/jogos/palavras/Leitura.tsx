@@ -6,6 +6,7 @@ import { type PalavraIlustrada, caminhoImagem, palavraDe, sortear } from '../../
 import { type Fabula, paragrafoCompleto, segmentosDoParagrafo } from '../../compartilhado/historias';
 import { TextoNarrado } from '../../compartilhado/TextoNarrado';
 import { PalavraSilabas } from '../../compartilhado/PalavraSilabas';
+import { PalavrasDaPartida } from '../../compartilhado/PalavrasDaPartida';
 import { somAcerto, somTentarDeNovo } from '../../compartilhado/som';
 import { Icone, comIcones } from '../../compartilhado/icones';
 
@@ -82,6 +83,14 @@ export function LeituraFabula({ fabula, idioma, aoVoltar, aoMudar }: PropsJogo &
         <p className="texto-grande">
           <Icone id="interface/estrela" /> {pontos} / {fabula.rodadas.length}
         </p>
+        <PalavrasDaPartida
+          idioma={idioma}
+          palavras={fabula.rodadas.map((r, i) => ({
+            chave: `${i}`,
+            imagem: caminhoImagem(r.palavra.imagem),
+            texto: palavraDe(r.palavra, idioma),
+          }))}
+        />
         <p>{t(TEXTOS.historiaToda, idioma)}</p>
         <TextoNarrado
           className="texto-historia"

@@ -2856,6 +2856,7 @@ span.carta-puzzle {
   border: 2px solid var(--borda, #d8d2c4);
   border-radius: 14px;
   background: #fff;
+  color: #1b1b2f;
   font: inherit;
   font-size: 1.2rem;
   cursor: pointer;

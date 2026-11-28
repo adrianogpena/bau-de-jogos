@@ -5,6 +5,7 @@ import { type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
 import { caminhoImagem, normalizar, palavraDe } from '../../compartilhado/palavras';
 import { type Fabula, paragrafoCompleto, segmentosDoParagrafo } from '../../compartilhado/historias';
 import { TextoNarrado } from '../../compartilhado/TextoNarrado';
+import { PalavrasDaPartida } from '../../compartilhado/PalavrasDaPartida';
 import { somAcerto, somTentarDeNovo } from '../../compartilhado/som';
 import { Icone, comIcones } from '../../compartilhado/icones';
 
@@ -220,6 +221,14 @@ export function EscritaFabula({
         <p className="texto-grande">
           <Icone id="interface/estrela" /> {acertos} / {fabula.rodadas.length}
         </p>
+        <PalavrasDaPartida
+          idioma={idioma}
+          palavras={fabula.rodadas.map((r, i) => ({
+            chave: `${i}`,
+            imagem: caminhoImagem(r.palavra.imagem),
+            texto: palavraDe(r.palavra, idioma),
+          }))}
+        />
         <p>{t(TEXTOS.historiaToda, idioma)}</p>
         <TextoNarrado
           className="texto-historia"

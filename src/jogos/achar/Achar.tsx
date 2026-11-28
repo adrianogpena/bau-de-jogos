@@ -1,3 +1,4 @@
+import { PalavrasDaPartida } from '../../compartilhado/PalavrasDaPartida';
 import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import type { PropsJogo } from '../tipos';
@@ -316,6 +317,10 @@ function CenaJogavel({ cena, idioma, modo, aoSair }: { cena: Cena; idioma: Idiom
         <div className="fundo-modal">
           <div className="modal-enigma">
             <h2>{comIcones(t(TEXTOS.fim, idioma))}</h2>
+            <PalavrasDaPartida
+              idioma={idioma}
+              palavras={alvos.map((a) => ({ chave: a.id, imagem: caminho(a.imagem), texto: t(a.palavra, idioma) }))}
+            />
             {dicas > 0 && <p>{preencher(t(TEXTOS.dicasUsadas, idioma), { n: dicas })}</p>}
             <button className="botao" onClick={jogarDeNovo}>
               {t(TEXTOS.outraVez, idioma)}
