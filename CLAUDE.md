@@ -78,8 +78,8 @@ src/
       PedraDaLua.tsx     história 1: guerreiro, loja, mapa com enigmas
       mago/              história 2 (A Torre Encantada): tipos de mago, feitiços e energia mágica
       navio/             história 3 (O Navio Fantasma): arqueiro com flechas e distância; puzzles de toque em livro/PuzzlesVisuais.tsx
-    escrita/             jogo 1: completar a fábula escrevendo a palavra da imagem
-    leitura/             jogo 2: ler a fábula e escolher a imagem da palavra em destaque
+    palavras/            jogo 1: Palavras. Escolhe-se a fábula e o modo: Ler (escolher a imagem da palavra em destaque, Leitura.tsx)
+                         ou Escrever em 4 níveis (letra que falta, letras na ordem, letras intrusas, teclado; Escrita.tsx)
     escape/              jogo 3: Saída Secreta (fuga, lógica). Motor reutilizável + salas (docs/SAIDA-SECRETA.md)
       tipos.ts           modelo de dados: Sala (fundo com zonas fixas), FonteNumero, Extra, Variante, Enigma
       rodada.ts          sorteia a cada rodada 3 ou 4 das 9 fontes, a ordem e a variante de cada enigma, no nível escolhido

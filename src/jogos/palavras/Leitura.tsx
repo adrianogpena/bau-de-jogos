@@ -3,7 +3,6 @@ import type { PropsJogo } from '../tipos';
 import { type TextoPorIdioma, t } from '../../compartilhado/idioma';
 import { type PalavraIlustrada, caminhoImagem, palavraDe, sortear } from '../../compartilhado/palavras';
 import { type Fabula, paragrafoCompleto, segmentosDoParagrafo } from '../../compartilhado/historias';
-import { EscolherFabula } from '../../compartilhado/EscolherFabula';
 import { TextoNarrado } from '../../compartilhado/TextoNarrado';
 import { somAcerto, somTentarDeNovo } from '../../compartilhado/som';
 import { Icone, comIcones } from '../../compartilhado/icones';
@@ -11,15 +10,12 @@ import { Icone, comIcones } from '../../compartilhado/icones';
 const OPCOES = 4;
 
 const TEXTOS = {
-  escolha: {
-    'pt-PT': 'Lê cada parte da história e escolhe a imagem da palavra em destaque!',
-    'pt-BR': 'Leia cada parte da história e escolha a imagem da palavra em destaque!',
-  },
   instrucao: {
     'pt-PT': 'Lê a palavra em destaque e escolhe a imagem certa.',
     'pt-BR': 'Leia a palavra em destaque e escolha a imagem certa.',
   },
   voltar: { 'pt-PT': 'Voltar', 'pt-BR': 'Voltar' },
+  mudar: { 'pt-PT': 'Mudar o jogo', 'pt-BR': 'Mudar o jogo' },
   proxima: { 'pt-PT': 'Continuar', 'pt-BR': 'Continuar' },
   outraHistoria: { 'pt-PT': 'Escolher outra história', 'pt-BR': 'Escolher outra história' },
   jogarDeNovo: { 'pt-PT': 'Jogar outra vez', 'pt-BR': 'Jogar de novo' },
@@ -40,25 +36,8 @@ function opcoesDaFabula(fabula: Fabula): PalavraIlustrada[][] {
   );
 }
 
-/** Jogo 2: a criança escolhe uma fábula e, em cada parte, a imagem da palavra em destaque. */
-export function Leitura({ idioma, aoVoltar }: PropsJogo) {
-  const [fabula, setFabula] = useState<Fabula | null>(null);
-
-  if (!fabula) {
-    return (
-      <EscolherFabula
-        idioma={idioma}
-        emoji="📖"
-        instrucao={t(TEXTOS.escolha, idioma)}
-        aoEscolher={setFabula}
-        aoVoltar={aoVoltar}
-      />
-    );
-  }
-  return <LeituraFabula key={fabula.id} fabula={fabula} idioma={idioma} aoVoltar={() => setFabula(null)} />;
-}
-
-function LeituraFabula({ fabula, idioma, aoVoltar }: PropsJogo & { fabula: Fabula }) {
+/** Ler palavras: em cada parte da fábula, a criança escolhe a imagem da palavra em destaque. */
+export function LeituraFabula({ fabula, idioma, aoVoltar, aoMudar }: PropsJogo & { fabula: Fabula; aoMudar: () => void }) {
   const [opcoes, setOpcoes] = useState(() => opcoesDaFabula(fabula));
   const [indice, setIndice] = useState(0);
   const [erradas, setErradas] = useState<number[]>([]);
@@ -184,11 +163,16 @@ function LeituraFabula({ fabula, idioma, aoVoltar }: PropsJogo & { fabula: Fabul
         {acertou ? comIcones(t(TEXTOS.muitoBem, idioma)) : erradas.length > 0 ? t(TEXTOS.tentaOutra, idioma) : ''}
       </p>
 
-      {acertou && (
-        <button className="botao" onClick={proxima}>
-          {t(TEXTOS.proxima, idioma)} →
+      <div className="acoes">
+        {acertou && (
+          <button className="botao" onClick={proxima}>
+            {t(TEXTOS.proxima, idioma)} →
+          </button>
+        )}
+        <button className="botao botao-secundario" onClick={aoMudar}>
+          {t(TEXTOS.mudar, idioma)}
         </button>
-      )}
+      </div>
     </main>
   );
 }

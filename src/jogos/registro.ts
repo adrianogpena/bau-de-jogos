@@ -1,7 +1,6 @@
 import type { Jogo } from './tipos';
 import { Rpg } from './rpg/Rpg';
-import { Escrita } from './escrita/Escrita';
-import { Leitura } from './leitura/Leitura';
+import { Palavras } from './palavras/Palavras';
 import { Escape } from './escape/Escape';
 import { Achar } from './achar/Achar';
 import { Mapa } from './mapa/Mapa';
@@ -23,28 +22,16 @@ export const JOGOS: Jogo[] = [
     componente: Rpg,
   },
   {
-    id: 'escrita',
+    id: 'palavras',
     emoji: '[[menu/jogo-escrita]]',
-    titulo: { 'pt-PT': 'Escrever palavras', 'pt-BR': 'Escrever palavras' },
+    titulo: { 'pt-PT': 'Palavras', 'pt-BR': 'Palavras' },
     descricao: {
-      'pt-PT': 'Completa as fábulas: escreve a palavra da imagem que falta em cada parte.',
-      'pt-BR': 'Complete as fábulas: escreva a palavra da imagem que falta em cada parte.',
+      'pt-PT': 'Escolhe uma fábula e lê ou escreve a palavra da imagem em cada parte.',
+      'pt-BR': 'Escolha uma fábula e leia ou escreva a palavra da imagem em cada parte.',
     },
-    etiqueta: { 'pt-PT': 'Escrita', 'pt-BR': 'Escrita' },
+    etiqueta: { 'pt-PT': 'Letras', 'pt-BR': 'Letras' },
     cor: '#7c5cff',
-    componente: Escrita,
-  },
-  {
-    id: 'leitura',
-    emoji: '[[menu/jogo-leitura]]',
-    titulo: { 'pt-PT': 'Ler palavras', 'pt-BR': 'Ler palavras' },
-    descricao: {
-      'pt-PT': 'Lê as fábulas e escolhe a imagem da palavra em destaque.',
-      'pt-BR': 'Leia as fábulas e escolha a imagem da palavra em destaque.',
-    },
-    etiqueta: { 'pt-PT': 'Leitura', 'pt-BR': 'Leitura' },
-    cor: '#22d3b6',
-    componente: Leitura,
+    componente: Palavras,
   },
   {
     id: 'escape',

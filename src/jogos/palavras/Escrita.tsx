@@ -3,16 +3,11 @@ import type { PropsJogo } from '../tipos';
 import { type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
 import { caminhoImagem, normalizar, palavraDe } from '../../compartilhado/palavras';
 import { type Fabula, paragrafoCompleto, segmentosDoParagrafo } from '../../compartilhado/historias';
-import { EscolherFabula } from '../../compartilhado/EscolherFabula';
 import { TextoNarrado } from '../../compartilhado/TextoNarrado';
 import { somAcerto, somTentarDeNovo } from '../../compartilhado/som';
 import { Icone, comIcones } from '../../compartilhado/icones';
 
 const TEXTOS = {
-  escolha: {
-    'pt-PT': 'Em cada parte da história falta uma palavra. Olha para a imagem e escreve-a!',
-    'pt-BR': 'Em cada parte da história falta uma palavra. Olhe a imagem e escreva a palavra!',
-  },
   instrucao: {
     'pt-PT': 'Que palavra falta? Escreve o que vês na imagem.',
     'pt-BR': 'Que palavra está faltando? Escreva o que você vê na imagem.',
@@ -27,6 +22,15 @@ const TEXTOS = {
   quase: { 'pt-PT': 'Quase! Tenta outra vez.', 'pt-BR': 'Quase! Tente de novo.' },
   ajuda: { 'pt-PT': 'Ajuda: mostrar uma letra', 'pt-BR': 'Ajuda: mostrar uma letra' },
   fim: { 'pt-PT': 'Acabaste a história! 🏆', 'pt-BR': 'Você terminou a história! 🏆' },
+  mudar: { 'pt-PT': 'Mudar o jogo', 'pt-BR': 'Mudar o jogo' },
+  instrucaoBuraco: {
+    'pt-PT': 'Que letra falta? Toca na letra certa.',
+    'pt-BR': 'Que letra está faltando? Toque na letra certa.',
+  },
+  instrucaoOrdem: {
+    'pt-PT': 'Toca nas letras, uma a uma, para formar a palavra.',
+    'pt-BR': 'Toque nas letras, uma por uma, para formar a palavra.',
+  },
   historiaToda: { 'pt-PT': 'Aqui está a história toda:', 'pt-BR': 'Aqui está a história inteira:' },
 } satisfies Record<string, TextoPorIdioma>;
 
@@ -39,25 +43,94 @@ const MUITO_BEM_ESCREVE_SE: TextoPorIdioma = {
   'pt-BR': 'Muito bem! 🎉 Escreve-se assim: {escrita}',
 };
 
-/** Jogo 1: a criança escolhe uma fábula e escreve a palavra que falta em cada parte. */
-export function Escrita({ idioma, aoVoltar }: PropsJogo) {
-  const [fabula, setFabula] = useState<Fabula | null>(null);
+export type Nivel = 'buraco' | 'ordem' | 'intrusas' | 'teclado';
 
-  if (!fabula) {
-    return (
-      <EscolherFabula
-        idioma={idioma}
-        emoji="✏️"
-        instrucao={t(TEXTOS.escolha, idioma)}
-        aoEscolher={setFabula}
-        aoVoltar={aoVoltar}
-      />
-    );
+export const NIVEIS: { id: Nivel; emoji: string; nome: TextoPorIdioma; resumo: TextoPorIdioma }[] = [
+  {
+    id: 'buraco',
+    emoji: '🕳️',
+    nome: { 'pt-PT': 'Letra que falta', 'pt-BR': 'Letra que falta' },
+    resumo: { 'pt-PT': 'Falta só uma letra.', 'pt-BR': 'Falta só uma letra.' },
+  },
+  {
+    id: 'ordem',
+    emoji: '🔤',
+    nome: { 'pt-PT': 'Letras na ordem', 'pt-BR': 'Letras na ordem' },
+    resumo: { 'pt-PT': 'Põe as letras na ordem.', 'pt-BR': 'Ponha as letras na ordem.' },
+  },
+  {
+    id: 'intrusas',
+    emoji: '🕵️',
+    nome: { 'pt-PT': 'Letras intrusas', 'pt-BR': 'Letras intrusas' },
+    resumo: { 'pt-PT': 'Há letras a mais. Cuidado!', 'pt-BR': 'Tem letras a mais. Cuidado!' },
+  },
+  {
+    id: 'teclado',
+    emoji: '⌨️',
+    nome: { 'pt-PT': 'Escrever tudo', 'pt-BR': 'Escrever tudo' },
+    resumo: { 'pt-PT': 'Escreve com o teclado.', 'pt-BR': 'Escreva com o teclado.' },
+  },
+];
+
+const ALFABETO = [...'abcdefghijlmnopqrstuvxz'];
+
+/** Letras que a criança confunde com cada uma (som ou forma); a letra certa pode ser acentuada. */
+const PARECIDAS: Record<string, string> = {
+  t: 'd', d: 't', p: 'b', b: 'p', m: 'n', n: 'm', c: 's', s: 'c', f: 'v', v: 'f', g: 'j', j: 'g', q: 'g', z: 's', r: 'l', l: 'r',
+  a: 'o', o: 'a', e: 'i', i: 'e', u: 'o', ã: 'a', á: 'a', â: 'a', é: 'e', ê: 'e', í: 'i', ó: 'o', ô: 'o', ú: 'u', ç: 'c', õ: 'o',
+};
+
+function embaralhar<T>(lista: T[]): T[] {
+  const copia = [...lista];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
   }
-  return <EscritaFabula key={fabula.id} fabula={fabula} idioma={idioma} aoVoltar={() => setFabula(null)} />;
+  return copia;
 }
 
-function EscritaFabula({ fabula, idioma, aoVoltar }: PropsJogo & { fabula: Fabula }) {
+/** Letras fora da palavra (sem repetir), das mais parecidas com as dela às sorteadas. */
+function intrusas(letras: string[], quantas: number): string[] {
+  const dela = new Set(letras);
+  const preferidas = embaralhar(letras.map((l) => PARECIDAS[l]).filter((l): l is string => !!l));
+  const outras = embaralhar(ALFABETO);
+  const achadas: string[] = [];
+  for (const l of [...preferidas, ...outras]) {
+    if (achadas.length >= quantas) break;
+    if (!dela.has(l) && !achadas.includes(l)) achadas.push(l);
+  }
+  return achadas;
+}
+
+interface Bandeja {
+  /** letras da bandeja, na ordem sorteada */
+  letras: string[];
+  /** posição do buraco (nível "letra que falta") */
+  buraco: number;
+}
+
+function montarBandeja(certa: string, nivel: Nivel): Bandeja {
+  const letras = [...certa];
+  if (nivel === 'buraco') {
+    const buraco = Math.floor(Math.random() * letras.length);
+    return { letras: embaralhar([letras[buraco], ...intrusas([letras[buraco]], 2)]), buraco };
+  }
+  const todas = nivel === 'intrusas' ? [...letras, ...intrusas(letras, letras.length <= 4 ? 2 : 3)] : letras;
+  let sorteadas = embaralhar(todas);
+  for (let i = 0; i < 5 && nivel === 'ordem' && sorteadas.join('') === certa && new Set(letras).size > 1; i++) {
+    sorteadas = embaralhar(todas);
+  }
+  return { letras: sorteadas, buraco: -1 };
+}
+
+/** Escrever palavras: em cada parte da fábula, a criança escreve (ou monta) a palavra da imagem. */
+export function EscritaFabula({
+  fabula,
+  nivel,
+  idioma,
+  aoVoltar,
+  aoMudar,
+}: PropsJogo & { fabula: Fabula; nivel: Nivel; aoMudar: () => void }) {
   const [indice, setIndice] = useState(0);
   const [resposta, setResposta] = useState('');
   const [estado, setEstado] = useState<'digitando' | 'errou' | 'acertou'>('digitando');
@@ -71,6 +144,10 @@ function EscritaFabula({ fabula, idioma, aoVoltar }: PropsJogo & { fabula: Fabul
   const segmentos = useMemo(() => (paragrafo ? segmentosDoParagrafo(paragrafo, idioma) : null), [paragrafo, idioma]);
   const certa = rodada ? palavraDe(rodada.palavra, idioma) : '';
   const letras = useMemo(() => [...certa], [certa]);
+  const bandeja = useMemo(() => montarBandeja(certa, nivel), [certa, nivel]);
+  const porToque = nivel !== 'teclado';
+  // posições da bandeja já tocadas, na ordem (níveis "na ordem" e "intrusas")
+  const [postas, setPostas] = useState<number[]>([]);
 
   function verificar() {
     if (!resposta.trim()) return;
@@ -86,6 +163,31 @@ function EscritaFabula({ fabula, idioma, aoVoltar }: PropsJogo & { fabula: Fabul
     }
   }
 
+  function acertar() {
+    somAcerto();
+    setEstado('acertou');
+    if (!usouAjuda) setAcertos((n) => n + 1);
+  }
+
+  function tocarLetra(posicao: number) {
+    if (estado === 'acertou') return;
+    const letra = bandeja.letras[posicao];
+    const esperada = nivel === 'buraco' ? letras[bandeja.buraco] : letras[postas.length];
+    if (letra !== esperada) {
+      somTentarDeNovo();
+      setEstado('errou');
+      return;
+    }
+    setEstado('digitando');
+    if (nivel === 'buraco') {
+      acertar();
+      return;
+    }
+    const novas = [...postas, posicao];
+    setPostas(novas);
+    if (novas.length === letras.length) acertar();
+  }
+
   function mostrarLetra() {
     setDicas((n) => Math.min(n + 1, letras.length));
     setUsouAjuda(true);
@@ -93,6 +195,7 @@ function EscritaFabula({ fabula, idioma, aoVoltar }: PropsJogo & { fabula: Fabul
 
   function proxima() {
     setIndice((i) => i + 1);
+    setPostas([]);
     setResposta('');
     setEstado('digitando');
     setDicas(0);
@@ -101,6 +204,7 @@ function EscritaFabula({ fabula, idioma, aoVoltar }: PropsJogo & { fabula: Fabul
 
   function reiniciar() {
     setIndice(0);
+    setPostas([]);
     setResposta('');
     setEstado('digitando');
     setAcertos(0);
@@ -192,26 +296,49 @@ function EscritaFabula({ fabula, idioma, aoVoltar }: PropsJogo & { fabula: Fabul
       />
 
       {!acertou && (
-        <>
-          <p>{t(TEXTOS.instrucao, idioma)}</p>
-          {/* um traço por letra, como na forca; a lâmpada mostra as letras aos poucos */}
-          <div className="letras-palavra" lang={idioma} aria-label={`${letras.length}`}>
-            {letras.map((letra, i) => (
-              <span key={i} className="letra-palavra">
-                {i < dicas ? letra : ''}
-              </span>
-            ))}
+        <p>
+          {t(nivel === 'buraco' ? TEXTOS.instrucaoBuraco : porToque ? TEXTOS.instrucaoOrdem : TEXTOS.instrucao, idioma)}
+        </p>
+      )}
+      {/* um traço por letra, como na forca; a lâmpada mostra as letras aos poucos */}
+      <div className="letras-palavra" lang={idioma} aria-label={`${letras.length}`}>
+        {letras.map((letra, i) => {
+          const mostra =
+            acertou ||
+            (nivel === 'buraco' ? i !== bandeja.buraco : nivel === 'teclado' ? i < dicas : i < postas.length);
+          return (
+            <span key={i} className="letra-palavra">
+              {mostra ? letra : ''}
+            </span>
+          );
+        })}
+        {!acertou && !porToque && (
+          <button
+            type="button"
+            className="botao-lampada"
+            onClick={mostrarLetra}
+            disabled={dicas >= letras.length}
+            aria-label={t(TEXTOS.ajuda, idioma)}
+          >
+            <Icone id="interface/lampada-dica" />
+          </button>
+        )}
+      </div>
+
+      {!acertou && porToque && (
+        <div className="letras-palavra letras-bandeja" lang={idioma}>
+          {bandeja.letras.map((letra, i) => (
             <button
+              key={i}
               type="button"
-              className="botao-lampada"
-              onClick={mostrarLetra}
-              disabled={dicas >= letras.length}
-              aria-label={t(TEXTOS.ajuda, idioma)}
+              className="botao letra-botao"
+              disabled={postas.includes(i)}
+              onClick={() => tocarLetra(i)}
             >
-              <Icone id="interface/lampada-dica" />
+              {letra}
             </button>
-          </div>
-        </>
+          ))}
+        </div>
       )}
 
       <form
@@ -222,7 +349,7 @@ function EscritaFabula({ fabula, idioma, aoVoltar }: PropsJogo & { fabula: Fabul
           else verificar();
         }}
       >
-        {!acertou && (
+        {!acertou && !porToque && (
           <input
             className="campo-resposta"
             value={resposta}
@@ -243,7 +370,7 @@ function EscritaFabula({ fabula, idioma, aoVoltar }: PropsJogo & { fabula: Fabul
         {acertou && (
           <p className="mensagem mensagem-acerto">
             {comIcones(
-              resposta.trim().toLocaleLowerCase('pt') !== certa
+              !porToque && resposta.trim().toLocaleLowerCase('pt') !== certa
                 ? preencher(t(MUITO_BEM_ESCREVE_SE, idioma), { escrita: certa })
                 : t(TEXTOS.muitoBem, idioma),
             )}
@@ -252,8 +379,13 @@ function EscritaFabula({ fabula, idioma, aoVoltar }: PropsJogo & { fabula: Fabul
         {estado === 'errou' && <p className="mensagem">{t(TEXTOS.quase, idioma)}</p>}
 
         <div className="acoes">
-          <button type="submit" className="botao">
-            {acertou ? `${t(TEXTOS.proxima, idioma)} →` : t(TEXTOS.verificar, idioma)}
+          {(acertou || !porToque) && (
+            <button type="submit" className="botao">
+              {acertou ? `${t(TEXTOS.proxima, idioma)} →` : t(TEXTOS.verificar, idioma)}
+            </button>
+          )}
+          <button type="button" className="botao botao-secundario" onClick={aoMudar}>
+            {t(TEXTOS.mudar, idioma)}
           </button>
         </div>
       </form>
