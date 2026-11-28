@@ -5,6 +5,8 @@ import { Leitura } from './leitura/Leitura';
 import { Escape } from './escape/Escape';
 import { Achar } from './achar/Achar';
 import { Mapa } from './mapa/Mapa';
+import { Memoria } from './memoria/Memoria';
+import { Quebra } from './quebra/Quebra';
 
 /** Lista de todos os jogos. Para adicionar um jogo novo, registre-o aqui. */
 export const JOGOS: Jogo[] = [
@@ -79,5 +81,29 @@ export const JOGOS: Jogo[] = [
     etiqueta: { 'pt-PT': 'Geografia', 'pt-BR': 'Geografia' },
     cor: '#3ddc84',
     componente: Mapa,
+  },
+  {
+    id: 'memoria',
+    emoji: '[[menu/jogo-memoria]]',
+    titulo: { 'pt-PT': 'Jogo da memória', 'pt-BR': 'Jogo da memória' },
+    descricao: {
+      'pt-PT': 'Vira as cartas e encontra os pares: figuras, palavras e sons.',
+      'pt-BR': 'Vire as cartas e ache os pares: figuras, palavras e sons.',
+    },
+    etiqueta: { 'pt-PT': 'Memória', 'pt-BR': 'Memória' },
+    cor: '#ff9f43',
+    componente: Memoria,
+  },
+  {
+    id: 'quebra',
+    emoji: '[[menu/jogo-quebra]]',
+    titulo: { 'pt-PT': 'Quebra-cabeça', 'pt-BR': 'Quebra-cabeça' },
+    descricao: {
+      'pt-PT': 'Monta as imagens do baú: arrasta cada peça para o lugar dela.',
+      'pt-BR': 'Monte as imagens do baú: arraste cada peça para o lugar dela.',
+    },
+    etiqueta: { 'pt-PT': 'Lógica', 'pt-BR': 'Lógica' },
+    cor: '#ee5a9c',
+    componente: Quebra,
   },
 ];

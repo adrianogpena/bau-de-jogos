@@ -94,6 +94,8 @@ src/
       paises.ts          nome de cada país por variante e os continentes em que é peça
       dados/             peças de cada mapa (desenho, lugar e cor), geradas por `npm run mapas:gerar`; não edite à mão
       Mapa.tsx           escolha do mapa e o quebra-cabeça: zonas fixas com as peças à espera, arrastar para o mapa
+    memoria/             jogo 6: Jogo da memória (figuras iguais, figura e palavra, palavra e som; 3, 6 ou 8 pares)
+    quebra/              jogo 7: Quebra-cabeça com os fundos das cenas e das salas (20, 48 ou 70 peças com encaixes; no difícil o fundo não mostra a imagem); arrastar e encaixar
 public/                  ícones do app
 ```
 

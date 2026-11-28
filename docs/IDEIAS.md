@@ -189,6 +189,15 @@ Regras para não errar o conteúdo:
 - Ideia: um aviãozinho precisa ir de um país a outro passando só por países vizinhos.
 - Lógica: grafo de vizinhança calculado das fronteiras em `mapas:gerar`. A criança toca no próximo país; o jogo aceita qualquer vizinho que aproxime do destino.
 
+### Quebra-cabeça
+
+**92. Fundos novos para o quebra-cabeça** 🔴 (por imagem)
+- Ideia: hoje o jogo só usa os fundos das cenas do Achar itens e das salas da Saída Secreta (14 imagens). Imagens feitas só para montar: paisagens e cenas cheias de detalhes, com cores bem espalhadas.
+- Temas: fundo do mar, praia, fazenda, circo, festa de aniversário, floresta, castelo, espaço e planetas, cidade à noite, feira, selva com bichos, aldeia de neve, dinossauros, mercado.
+- Lógica: imagem **4:3** (o jogo corta tudo em 4:3), uma por prompt, sem personagem grande no centro e sem céu ou água lisos demais (peças de uma cor só são impossíveis de encaixar, ainda mais no nível difícil, que não mostra a imagem de fundo). Cada imagem entra em `IMAGENS` de `src/jogos/quebra/Quebra.tsx`.
+- Reaproveita: o prompt segue `docs/PROMPTS-IMAGENS.md` (grande: 1 por prompt, formato 4:3). Sem texto novo: o título de cada imagem é um par `pt-PT`/`pt-BR`, que pede áudio.
+- Variação: imagens por variante quando o tema pedir (festa junina no Brasil, santos populares em Portugal).
+
 ---
 
 ## Parte 2: jogos novos
@@ -282,14 +291,6 @@ Regras para não errar o conteúdo:
 - Lógica: comparação visual, depois com régua e balança. Unidades iguais nas duas variantes, mas atenção à grafia (`quilómetro` / `quilômetro`).
 
 ### Lógica e memória
-
-**57. Jogo da memória** 🟢
-- Ideia: virar cartas e achar os pares.
-- Lógica: pares imagem-imagem, depois **imagem-palavra** (lê para achar o par) e **palavra-som**. Usa as imagens do dicionário. Tamanhos 2×3, 3×4, 4×4.
-
-**58. Quebra-cabeça de imagens** 🟡
-- Ideia: montar em peças as ilustrações que já temos (cenas, fundos das salas, fábulas).
-- Lógica: corta qualquer imagem em grade (2×2 até 5×4) com peças retangulares; arrastar e encaixar como no mapa. Zero imagem nova.
 
 **59. Sudoku de figuras** 🟡
 - Ideia: grade 4×4 com frutas ou bichos em vez de números: nenhum repetido em linha, coluna ou bloco.
@@ -429,7 +430,7 @@ Regras para não errar o conteúdo:
 
 Ideias com muito retorno e pouca coisa nova para produzir, porque usam imagens e áudios que já existem:
 
-- **57. Jogo da memória** e **58. Quebra-cabeça de imagens**: jogos inteiros sem imagem nova.
+- ~~57. Jogo da memória e 58. Quebra-cabeça de imagens~~: feitos (`src/jogos/memoria/`, `src/jogos/quebra/`).
 - **31. Onde fica?** e **24. Achar ouvindo**: modos novos só com o que já está gravado.
 - **25. Achar pela sombra**, **26. O que mudou?** e **28. Cena que se esconde sozinha**: multiplicam a vida das cenas atuais.
 - **9. Níveis de ajuda na escrita** e **12. Letra que falta**: abrem os jogos de palavras para crianças mais novas.
