@@ -433,5 +433,5 @@ Ideias com muito retorno e pouca coisa nova para produzir, porque usam imagens e
 - ~~57. Jogo da memória e 58. Quebra-cabeça de imagens~~: feitos (`src/jogos/memoria/`, `src/jogos/quebra/`).
 - ~~31. Onde fica? e 24. Achar ouvindo~~: feitos.
 - ~~25. Achar pela sombra, 26. O que mudou? e 28. Cena que se esconde sozinha~~: feitos.
-- **9. Níveis de ajuda na escrita** e **12. Letra que falta**: abrem os jogos de palavras para crianças mais novas.
+- ~~9. Níveis de ajuda na escrita e 12. Letra que falta: abrem os jogos de palavras para crianças mais novas~~: feitos.
 - ~~47. Dados e contas~~: feito (`src/jogos/dados/`).
