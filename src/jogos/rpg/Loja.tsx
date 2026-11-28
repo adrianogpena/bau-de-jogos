@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { useState } from 'react';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
 import { TextoNarrado } from '../../compartilhado/TextoNarrado';
@@ -26,7 +27,6 @@ const TEXTOS = {
     'pt-PT': 'Defesa {ca} · Para acertar: d20+{ataque} · Dano: d6+{dano}',
     'pt-BR': 'Defesa {ca} · Para acertar: d20+{ataque} · Dano: d6+{dano}',
   },
-  voltar: { 'pt-PT': 'Voltar', 'pt-BR': 'Voltar' },
 } satisfies Record<string, TextoPorIdioma>;
 
 interface Props {
@@ -51,11 +51,7 @@ export function PerguntaLoja({
 }: Pick<Props, 'idioma' | 'ficha' | 'aoVoltar' | 'aoComecar'> & { aoIrLoja: () => void }) {
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-      </header>
+      <BarraJogo idioma={idioma} aoVoltar={aoVoltar} />
       <div className="emoji-grande" aria-hidden="true">
         <Icone id="interface/carrinho-loja" />
       </div>

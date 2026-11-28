@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../../compartilhado/BarraJogo';
 import { type ReactNode, useEffect, useState } from 'react';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../../compartilhado/idioma';
 import type { Nivel } from '../../../compartilhado/niveis';
@@ -138,12 +139,7 @@ export function AventuraLivro<Atributo extends string>({
 
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-        {barra}
-      </header>
+      <BarraJogo idioma={idioma} aoVoltar={aoVoltar} direita={barra} />
 
       {painel}
       {resumo}

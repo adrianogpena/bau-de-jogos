@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../../compartilhado/BarraJogo';
 import { useState } from 'react';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../../compartilhado/idioma';
 import { TextoNarrado } from '../../../compartilhado/TextoNarrado';
@@ -33,7 +34,6 @@ const TEXTOS = {
   vida: { 'pt-PT': 'Vida', 'pt-BR': 'Vida' },
   defesa: { 'pt-PT': 'Defesa', 'pt-BR': 'Defesa' },
   comecar: { 'pt-PT': 'Começar a aventura!', 'pt-BR': 'Começar a aventura!' },
-  voltar: { 'pt-PT': 'Voltar', 'pt-BR': 'Voltar' },
   menos: { 'pt-PT': 'Menos', 'pt-BR': 'Menos' },
   mais: { 'pt-PT': 'Mais', 'pt-BR': 'Mais' },
   flechas: { 'pt-PT': 'Flechas', 'pt-BR': 'Flechas' },
@@ -86,11 +86,7 @@ function CriarArqueiro({ idioma, nivel, aoVoltar, aoComecar }: PropsCriar) {
 
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-      </header>
+      <BarraJogo idioma={idioma} aoVoltar={aoVoltar} />
 
       <h1>
         <Icone id="interface/pergaminho" /> {t(TEXTOS.titulo, idioma)}

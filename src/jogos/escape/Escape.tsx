@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { useState } from 'react';
 import type { PropsJogo } from '../tipos';
 import { type TextoPorIdioma, t } from '../../compartilhado/idioma';
@@ -25,13 +26,16 @@ export function Escape({ idioma, aoVoltar }: PropsJogo) {
 
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-      </header>
-      <h1><Icone id="menu/jogo-escape" /> {t(TEXTOS.titulo, idioma)}</h1>
-      <p>{t(TEXTOS.instrucao, idioma)}</p>
+      <BarraJogo
+        idioma={idioma}
+        aoVoltar={aoVoltar}
+        titulo={
+          <>
+            <Icone id="menu/jogo-escape" /> {t(TEXTOS.titulo, idioma)}
+          </>
+        }
+        instrucao={t(TEXTOS.instrucao, idioma)}
+      />
       <div className="grade-jogos">
         {SALAS.map((s) => (
           <button key={s.id} className="cartao-jogo cartao-historia" onClick={() => setSala(s)}>

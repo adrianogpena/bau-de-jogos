@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { useState } from 'react';
 import { TextoNarrado } from '../../compartilhado/TextoNarrado';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
@@ -35,7 +36,6 @@ const TEXTOS = {
   },
   vida: { 'pt-PT': 'Vida', 'pt-BR': 'Vida' },
   comecar: { 'pt-PT': 'Começar a aventura!', 'pt-BR': 'Começar a aventura!' },
-  voltar: { 'pt-PT': 'Voltar', 'pt-BR': 'Voltar' },
   menos: { 'pt-PT': 'Menos', 'pt-BR': 'Menos' },
   mais: { 'pt-PT': 'Mais', 'pt-BR': 'Mais' },
 } satisfies Record<string, TextoPorIdioma>;
@@ -85,11 +85,7 @@ export function CriarFicha({ idioma, nivel, aoVoltar, aoComecar }: Props) {
 
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-      </header>
+      <BarraJogo idioma={idioma} aoVoltar={aoVoltar} />
 
       <h1><Icone id="interface/pergaminho" /> {t(TEXTOS.titulo, idioma)}</h1>
 

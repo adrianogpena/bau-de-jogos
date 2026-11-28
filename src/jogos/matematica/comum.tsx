@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import type { ReactNode } from 'react';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
 import { comIcones } from '../../compartilhado/icones';
@@ -46,13 +47,7 @@ export function MenuNiveis<N extends string>({
 }) {
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={aoVoltar}>
-          ← {t(TEXTOS_COMUNS.voltar, idioma)}
-        </button>
-      </header>
-      <h1>{comIcones(titulo)}</h1>
-      <p>{t(instrucao, idioma)}</p>
+      <BarraJogo idioma={idioma} aoVoltar={aoVoltar} titulo={comIcones(titulo)} instrucao={t(instrucao, idioma)} />
       <div className="grade-jogos">
         {niveis.map((n) => (
           <button key={n.id} className="cartao-jogo cartao-historia" onClick={() => aoEscolher(n.id)}>

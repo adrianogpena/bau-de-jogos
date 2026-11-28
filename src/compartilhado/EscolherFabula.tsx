@@ -1,3 +1,4 @@
+import { BarraJogo } from './BarraJogo';
 import { type Idioma, type TextoPorIdioma, t } from './idioma';
 import { COLECOES, type Fabula } from './historias';
 import { comIcones } from '../compartilhado/icones';
@@ -24,16 +25,16 @@ export function EscolherFabula({
 }) {
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-      </header>
-
-      <h1>
-        {comIcones(emoji)} {t(TEXTOS.escolha, idioma)}
-      </h1>
-      <p>{instrucao}</p>
+      <BarraJogo
+        idioma={idioma}
+        aoVoltar={aoVoltar}
+        titulo={
+          <>
+            {comIcones(emoji)} {t(TEXTOS.escolha, idioma)}
+          </>
+        }
+        instrucao={instrucao}
+      />
 
       {COLECOES.map((colecao) => (
         <section key={colecao.id} className="colecao-historias">

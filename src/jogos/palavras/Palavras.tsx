@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { useState } from 'react';
 import type { PropsJogo } from '../tipos';
 import { type TextoPorIdioma, t } from '../../compartilhado/idioma';
@@ -53,15 +54,16 @@ export function Palavras({ idioma, aoVoltar }: PropsJogo) {
   if (!modo) {
     return (
       <main className="tela tela-centro">
-        <header className="barra-jogo">
-          <button className="botao botao-secundario" onClick={sair}>
-            ← {t(TEXTOS.voltar, idioma)}
-          </button>
-        </header>
-        <h1>
-          {comIcones(fabula.emoji)} {t(fabula.titulo, idioma)}
-        </h1>
-        <p>{t(TEXTOS.escolhaModo, idioma)}</p>
+        <BarraJogo
+          idioma={idioma}
+          aoVoltar={sair}
+          titulo={
+            <>
+              {comIcones(fabula.emoji)} {t(fabula.titulo, idioma)}
+            </>
+          }
+          instrucao={t(TEXTOS.escolhaModo, idioma)}
+        />
         <div className="grade-jogos">
           {MODOS.map((m) => (
             <button key={m.id} className="cartao-jogo cartao-historia" onClick={() => setModo(m.id)}>

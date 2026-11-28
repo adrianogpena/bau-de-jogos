@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { type CSSProperties, type PointerEvent as EventoPonteiro, useEffect, useMemo, useRef, useState } from 'react';
 import type { PropsJogo } from '../tipos';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
@@ -165,16 +166,15 @@ export function Mapa({ idioma, aoVoltar }: PropsJogo) {
 
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={escolhido ? sair : aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-      </header>
+      <BarraJogo
+        idioma={idioma}
+        aoVoltar={escolhido ? sair : aoVoltar}
+        titulo={escolhido ? undefined : comIcones(`🗺 ${t(TEXTOS.titulo, idioma)}`)}
+      />
       {escolhido ? (
         <p role="status">{t(TEXTOS.abrindo, idioma)}</p>
       ) : (
         <>
-          <h1>{comIcones(`🗺 ${t(TEXTOS.titulo, idioma)}`)}</h1>
           <div className="barra-modos">
             <button
               className={`botao ${modo === 'montar' ? '' : 'botao-secundario'}`}
@@ -191,7 +191,7 @@ export function Mapa({ idioma, aoVoltar }: PropsJogo) {
               {t(TEXTOS.modoOnde, idioma)}
             </button>
           </div>
-          <p>{t(modo === 'onde' ? TEXTOS.ondeInstrucao : TEXTOS.instrucao, idioma)}</p>
+          <p className="instrucao">{t(modo === 'onde' ? TEXTOS.ondeInstrucao : TEXTOS.instrucao, idioma)}</p>
           <div className="grade-jogos">
             {MAPAS.map((m) => (
               <button key={m.id} className="cartao-jogo cartao-historia" onClick={() => setEscolhido(m.id)}>

@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { type CSSProperties, type ReactNode, useState } from 'react';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
 import { TextoNarrado } from '../../compartilhado/TextoNarrado';
@@ -148,11 +149,7 @@ export function MotorSala({ sala, idioma, aoSair }: { sala: Sala; idioma: Idioma
     const estrelas = lerEstrelas();
     return (
       <main className="tela tela-centro">
-        <header className="barra-jogo">
-          <button className="botao botao-secundario" onClick={aoSair}>
-            ← {t(TEXTOS.voltar, idioma)}
-          </button>
-        </header>
+        <BarraJogo idioma={idioma} aoVoltar={aoSair} />
         <p className="emoji-grande" aria-hidden="true">
           {comIcones(sala.emoji)}
         </p>

@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import type { PropsJogo } from '../tipos';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
@@ -90,12 +91,15 @@ export function Achar({ idioma, aoVoltar }: PropsJogo) {
 
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-      </header>
-      <h1><Icone id="menu/jogo-achar" /> {t(TEXTOS.titulo, idioma)}</h1>
+      <BarraJogo
+        idioma={idioma}
+        aoVoltar={aoVoltar}
+        titulo={
+          <>
+            <Icone id="menu/jogo-achar" /> {t(TEXTOS.titulo, idioma)}
+          </>
+        }
+      />
       <div className="barra-modos">
         {MODOS.map(([id, texto, icone]) => (
           <button key={id} className={`botao ${modo === id ? '' : 'botao-secundario'}`} aria-pressed={modo === id} onClick={() => setModo(id)}>
@@ -103,7 +107,7 @@ export function Achar({ idioma, aoVoltar }: PropsJogo) {
           </button>
         ))}
       </div>
-      <p>{t(INSTRUCOES[modo], idioma)}</p>
+      <p className="instrucao">{t(INSTRUCOES[modo], idioma)}</p>
       <div className="grade-jogos">
         {CENAS.map((c) => (
           <button key={c.id} className="cartao-jogo cartao-historia" onClick={() => setCena(c)}>

@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { useState } from 'react';
 import type { PropsJogo } from '../tipos';
 import { type TextoPorIdioma, t } from '../../compartilhado/idioma';
@@ -103,18 +104,20 @@ export function LeituraFabula({ fabula, idioma, aoVoltar, aoMudar }: PropsJogo &
 
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-        <span className="progresso">
-          {indice + 1} / {fabula.rodadas.length}
-        </span>
-      </header>
-
-      <h2>
-        {comIcones(fabula.emoji)} {t(fabula.titulo, idioma)}
-      </h2>
+      <BarraJogo
+        idioma={idioma}
+        aoVoltar={aoVoltar}
+        titulo={
+          <>
+            {comIcones(fabula.emoji)} {t(fabula.titulo, idioma)}
+          </>
+        }
+        direita={
+          <span className="progresso">
+            {indice + 1} / {fabula.rodadas.length}
+          </span>
+        }
+      />
 
       {acertou && rodada.ultima ? (
         // depois de acertar a última palavra, o parágrafo aparece; a criança toca nele para ouvir

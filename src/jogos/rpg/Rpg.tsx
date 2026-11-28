@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { useState } from 'react';
 import type { ComponentType } from 'react';
 import type { PropsJogo } from '../tipos';
@@ -71,7 +72,6 @@ const HISTORIAS: Historia[] = [
 
 const TEXTOS = {
   escolha: { 'pt-PT': 'Escolhe a tua história!', 'pt-BR': 'Escolha sua história!' },
-  voltar: { 'pt-PT': 'Voltar', 'pt-BR': 'Voltar' },
   escolherNivel: { 'pt-PT': 'Escolhe o nível:', 'pt-BR': 'Escolha o nível:' },
 } satisfies Record<string, TextoPorIdioma>;
 
@@ -89,11 +89,7 @@ export function Rpg({ idioma, aoVoltar }: PropsJogo) {
   if (historia) {
     return (
       <main className="tela tela-centro">
-        <header className="barra-jogo">
-          <button className="botao botao-secundario" onClick={() => setHistoriaId(null)}>
-            ← {t(TEXTOS.voltar, idioma)}
-          </button>
-        </header>
+        <BarraJogo idioma={idioma} aoVoltar={() => setHistoriaId(null)} />
         <p className="emoji-grande" aria-hidden="true">
           {comIcones(historia.emoji)}
         </p>
@@ -113,13 +109,15 @@ export function Rpg({ idioma, aoVoltar }: PropsJogo) {
 
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-      </header>
-
-      <h1><Icone id="menu/jogo-rpg" /> {t(TEXTOS.escolha, idioma)}</h1>
+      <BarraJogo
+        idioma={idioma}
+        aoVoltar={aoVoltar}
+        titulo={
+          <>
+            <Icone id="menu/jogo-rpg" /> {t(TEXTOS.escolha, idioma)}
+          </>
+        }
+      />
 
       <section className="grade-jogos">
         {HISTORIAS.map((h) => (

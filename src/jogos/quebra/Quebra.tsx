@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { type PointerEvent as EventoPonteiro, useEffect, useRef, useState } from 'react';
 import type { PropsJogo } from '../tipos';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
@@ -140,15 +141,14 @@ export function Quebra({ idioma, aoVoltar }: PropsJogo) {
 
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={imagem ? () => setImagem(null) : aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-      </header>
-      <h1>{comIcones(`🧩 ${t(TEXTOS.titulo, idioma)}`)}</h1>
+      <BarraJogo
+        idioma={idioma}
+        aoVoltar={imagem ? () => setImagem(null) : aoVoltar}
+        titulo={comIcones(`🧩 ${t(TEXTOS.titulo, idioma)}`)}
+      />
       {imagem ? (
         <>
-          <p>{t(TEXTOS.escolhaNivel, idioma)}</p>
+          <p className="instrucao">{t(TEXTOS.escolhaNivel, idioma)}</p>
           <div className="grade-jogos">
             {NIVEIS.map((n) => (
               <button key={n} className="cartao-jogo cartao-historia" onClick={() => setNivel(n)}>
@@ -160,7 +160,7 @@ export function Quebra({ idioma, aoVoltar }: PropsJogo) {
         </>
       ) : (
         <>
-          <p>{t(TEXTOS.instrucao, idioma)}</p>
+          <p className="instrucao">{t(TEXTOS.instrucao, idioma)}</p>
           <div className="grade-jogos">
             {IMAGENS.map((im) => (
               <button key={im.id} className="cartao-jogo cartao-historia" onClick={() => setImagem(im)}>

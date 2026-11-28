@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../compartilhado/BarraJogo';
 import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PropsJogo } from '../tipos';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
@@ -196,15 +197,14 @@ export function Memoria({ idioma, aoVoltar }: PropsJogo) {
 
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={modo ? () => setModo(null) : aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-      </header>
-      <h1>{comIcones(`🃏 ${t(TEXTOS.titulo, idioma)}`)}</h1>
+      <BarraJogo
+        idioma={idioma}
+        aoVoltar={modo ? () => setModo(null) : aoVoltar}
+        titulo={comIcones(`🃏 ${t(TEXTOS.titulo, idioma)}`)}
+      />
       {modo ? (
         <>
-          <p>{t(TEXTOS.escolhaTamanho, idioma)}</p>
+          <p className="instrucao">{t(TEXTOS.escolhaTamanho, idioma)}</p>
           <div className="grade-jogos">
             {TAMANHOS.map((tam) => (
               <button key={tam.pares} className="cartao-jogo cartao-historia" onClick={() => setTamanho(tam)}>
@@ -218,7 +218,7 @@ export function Memoria({ idioma, aoVoltar }: PropsJogo) {
         </>
       ) : (
         <>
-          <p>{t(TEXTOS.instrucao, idioma)}</p>
+          <p className="instrucao">{t(TEXTOS.instrucao, idioma)}</p>
           <div className="grade-jogos">
             {MODOS.map((m) => (
               <button key={m.id} className="cartao-jogo cartao-historia" onClick={() => setModo(m.id)}>

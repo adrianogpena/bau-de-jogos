@@ -280,22 +280,25 @@ p {
   line-height: 1.45;
 }
 
-/* cartões do menu inicial: ícone num bloco colorido, etiqueta e botão "jogar" */
-.cartao-menu {
-  align-items: flex-start;
-  text-align: left;
-  min-height: 260px;
+/* cartões do menu inicial: ícone à esquerda; etiqueta, título e descrição à direita */
+.grade-jogos:has(.cartao-menu) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
-.cartao-menu-topo {
-  display: flex;
+.cartao-menu {
+  flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  gap: 18px;
+  min-height: 112px;
+  padding: 16px 20px;
+  border-left: 8px solid var(--cor);
+  text-align: left;
 }
 
 .icone-jogo {
   display: grid;
+  flex: none;
   place-items: center;
   width: 84px;
   height: 84px;
@@ -306,84 +309,40 @@ p {
 }
 
 .etiqueta {
+  align-self: flex-start;
   white-space: nowrap;
-  padding: 6px 14px;
+  padding: 3px 12px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--cor) 22%, transparent);
   color: color-mix(in srgb, var(--cor) 60%, #fff);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.cartao-menu-descricao {
-  flex: 1;
-}
-
-.jogar {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 22px;
-  border-radius: 14px;
-  background: var(--cor);
-  color: #fff;
-  font-weight: 700;
-}
-
-/* o primeiro jogo ocupa a linha toda em ecrãs/telas largas */
-@media (min-width: 700px) {
-  .cartao-principal {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 28px;
-    min-height: 0;
-    padding: 32px;
-  }
-
-  .cartao-principal .cartao-menu-topo {
-    flex-direction: column;
-    gap: 14px;
-    width: auto;
-  }
-
-  .cartao-principal .icone-jogo {
-    width: 120px;
-    height: 120px;
-    border-radius: 32px;
-    font-size: 4rem;
-  }
-
-  .cartao-principal strong {
-    font-size: 1.8rem;
-  }
-
-  .cartao-principal .cartao-menu-texto {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
 }
 
 .cartao-menu-texto {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
+}
+
+.cartao-menu-descricao {
+  font-size: 0.9rem;
+}
+
+/* retrato estreito: uma coluna */
+@media (max-width: 760px) {
+  .grade-jogos:has(.cartao-menu) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .emoji-grande {
   font-size: 3.6rem;
   line-height: 1;
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
-}
-
-.rodape {
-  margin-top: 40px;
-  text-align: center;
 }
 
 .texto-credito {
@@ -399,6 +358,40 @@ p {
   justify-content: space-between;
   gap: 12px;
   width: 100%;
+}
+
+.barra-titulo {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.barra-direita {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 146px;
+}
+
+/* instrução do jogo: faixa em destaque; tocar nela a narra */
+.instrucao {
+  width: 100%;
+  max-width: 760px;
+  margin: 0;
+  padding: 14px 22px;
+  border: 2px solid var(--borda);
+  border-left: 8px solid var(--turquesa);
+  border-radius: var(--raio);
+  background: var(--painel);
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .progresso,

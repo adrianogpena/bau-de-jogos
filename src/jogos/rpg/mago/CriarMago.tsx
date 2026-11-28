@@ -1,3 +1,4 @@
+import { BarraJogo } from '../../../compartilhado/BarraJogo';
 import { useState } from 'react';
 import { TextoNarrado } from '../../../compartilhado/TextoNarrado';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../../compartilhado/idioma';
@@ -36,7 +37,6 @@ const TEXTOS = {
   vida: { 'pt-PT': 'Vida', 'pt-BR': 'Vida' },
   energia: { 'pt-PT': 'Energia mágica', 'pt-BR': 'Energia mágica' },
   comecar: { 'pt-PT': 'Subir a torre!', 'pt-BR': 'Subir a torre!' },
-  voltar: { 'pt-PT': 'Voltar', 'pt-BR': 'Voltar' },
   menos: { 'pt-PT': 'Menos', 'pt-BR': 'Menos' },
   mais: { 'pt-PT': 'Mais', 'pt-BR': 'Mais' },
 } satisfies Record<string, TextoPorIdioma>;
@@ -83,11 +83,7 @@ export function CriarMago({ idioma, nivel, aoVoltar, aoComecar }: Props) {
 
   return (
     <main className="tela tela-centro">
-      <header className="barra-jogo">
-        <button className="botao botao-secundario" onClick={aoVoltar}>
-          ← {t(TEXTOS.voltar, idioma)}
-        </button>
-      </header>
+      <BarraJogo idioma={idioma} aoVoltar={aoVoltar} />
 
       <h1><Icone id="interface/chapeu-de-mago" /> {t(TEXTOS.titulo, idioma)}</h1>
 
