@@ -32,7 +32,7 @@ export function App() {
   if (jogoAtual) {
     const Componente = jogoAtual.componente;
     return (
-      <div className="jogo-cor" style={{ '--cor': jogoAtual.cor } as CSSProperties}>
+      <div className="jogo-cor" style={{ '--cor-jogo': jogoAtual.cor } as CSSProperties}>
         <Componente idioma={idioma} aoVoltar={() => setJogoAtualId(null)} />
       </div>
     );
