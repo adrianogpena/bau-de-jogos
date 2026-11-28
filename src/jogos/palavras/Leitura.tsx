@@ -5,6 +5,7 @@ import { type TextoPorIdioma, t } from '../../compartilhado/idioma';
 import { type PalavraIlustrada, caminhoImagem, palavraDe, sortear } from '../../compartilhado/palavras';
 import { type Fabula, paragrafoCompleto, segmentosDoParagrafo } from '../../compartilhado/historias';
 import { TextoNarrado } from '../../compartilhado/TextoNarrado';
+import { PalavraSilabas } from '../../compartilhado/PalavraSilabas';
 import { somAcerto, somTentarDeNovo } from '../../compartilhado/som';
 import { Icone, comIcones } from '../../compartilhado/icones';
 
@@ -141,6 +142,7 @@ export function LeituraFabula({ fabula, idioma, aoVoltar, aoMudar }: PropsJogo &
               ),
             )}
           </p>
+          <PalavraSilabas palavra={certaTexto} idioma={idioma} />
           {!acertou && <p>{t(TEXTOS.instrucao, idioma)}</p>}
         </>
       )}
