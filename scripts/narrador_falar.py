@@ -17,8 +17,10 @@ quando se abrem muitas). Por isso:
 Marcas SSML (<break>, <bookmark>) não servem: o serviço fecha a conexão.
 """
 import argparse
+import array
 import asyncio
 import json
+import math
 import random
 import re
 import subprocess
@@ -155,10 +157,34 @@ class Conexao:
         return audio, marcas
 
 
-def finalizar(audio: bytes, recorte=None, rampas=False) -> bytes:
+def inicio_apos_o_e(audio: bytes, marca: float) -> float | None:
+    """Palavra em oclusiva dita em "Isto é {palavra}.": o "é" passa da marca da palavra (o serviço a marca cedo demais) e a
+    consoante começa por um trecho quase mudo. Devolve o instante em que a energia do "é" cai (a pausa que fica antes da
+    palavra), ou None se não achar."""
+    r = subprocess.run([FFMPEG, "-loglevel", "error", "-i", "pipe:0", "-f", "s16le", "-ac", "1", "-ar", "16000", "pipe:1"],
+                       input=audio, capture_output=True)
+    if r.returncode != 0:
+        return None
+    amostras = array.array("h")
+    amostras.frombytes(r.stdout[: len(r.stdout) // 2 * 2])
+    quadro = 160  # 10 ms
+    rms = [math.sqrt(sum(a * a for a in amostras[i:i + quadro]) / quadro) for i in range(0, len(amostras) - quadro, quadro)]
+    de, ate = max(0, int((marca - 0.12) * 100)), min(len(rms), int((marca + 0.05) * 100) + 1)
+    if ate <= de:
+        return None
+    pico = max(range(de, ate), key=lambda i: rms[i])
+    for i in range(pico, len(rms)):
+        if rms[i] < 0.2 * rms[pico]:  # o "b/d/g" mantém um zumbido de voz (~10% do "é"): conta como já fora do "é"
+            return i / 100 if i / 100 <= marca + 0.25 else None
+    return None
+
+
+def finalizar(audio: bytes, recorte=None, rampas=False, exato=False) -> bytes:
     """Recorta o trecho (início, duração|None) em segundos, corta o silêncio nas pontas e devolve MP3 mono."""
     trecho, saida_trecho = "", []
-    if recorte and rampas:
+    if recorte and rampas and exato:
+        trecho = f"atrim=start={recorte[0]:.3f}:duration={recorte[1]:.3f},asetpts=PTS-STARTPTS,"
+    elif recorte and rampas:
         # Palavra recortada de "Isto é {palavra}.": aqui o -ss/-t age DEPOIS do corte de silêncio do começo, o que leva o
         # corte ~0,1 s para depois da marca do serviço. É assim que a palavra sai sem o fim do "é" ("rede", não "arede").
         saida_trecho = ["-ss", f"{recorte[0]:.3f}", "-t", f"{recorte[1]:.3f}"]
@@ -182,14 +208,15 @@ class Voz:
     """Configuração de uma voz: a de src/compartilhado/vozes-narrador.json (lote com "vozes") ou a das opções da linha
     de comando (lote em lista)."""
 
-    def __init__(self, id_voz, voz, voz_curta=None, palavras_curta=4, ritmo="-5%", ritmo_palavra=None, frase_palavra=None, tom="+0Hz"):
+    def __init__(self, id_voz, voz, voz_curta=None, palavras_curta=4, ritmo="-5%", ritmo_palavra=None, frase_palavra=None, tom="+0Hz", ritmo_excecoes=None):
         self.id, self.voz, self.voz_curta, self.palavras_curta = id_voz, voz, voz_curta, palavras_curta
         self.ritmo, self.ritmo_palavra, self.frase_palavra, self.tom = ritmo, ritmo_palavra, frase_palavra, tom
+        self.ritmo_excecoes = ritmo_excecoes or {}  # palavra solta -> ritmo próprio (vozes-narrador.json: ritmoPalavraExcecoes)
 
     @classmethod
     def do_json(cls, id_voz, v):
         return cls(id_voz, v["voz"], v.get("vozCurta"), v.get("palavrasCurta", 4), v.get("ritmo", "+0%"),
-                   v.get("ritmoPalavra"), v.get("frasePalavra"), v.get("tom", "+0Hz"))
+                   v.get("ritmoPalavra"), v.get("frasePalavra"), v.get("tom", "+0Hz"), v.get("ritmoPalavraExcecoes"))
 
     @classmethod
     def das_opcoes(cls, args):
@@ -205,9 +232,12 @@ class Fala:
         self.id_voz = cfg.id
         self.tom = cfg.tom
         quantas = len(palavras(self.texto))
-        self.voz = cfg.voz_curta if cfg.voz_curta and quantas <= cfg.palavras_curta else cfg.voz
+        com_euro = bool(cfg.voz_curta and re.search(r"euros?", self.texto, re.I))  # a Thalita lê "euro" como "erro"
+        self.voz = cfg.voz_curta if cfg.voz_curta and (quantas <= cfg.palavras_curta or com_euro) else cfg.voz
         isolada = quantas == 1
         self.ritmo = cfg.ritmo_palavra if cfg.ritmo_palavra and isolada else cfg.ritmo
+        if isolada and self.texto.lower() in cfg.ritmo_excecoes:
+            self.ritmo = cfg.ritmo_excecoes[self.texto.lower()]
         # Palavra solta sai traquejada (o "R") nas vozes multilíngues: fala-se dentro de uma frase e recorta-se só a palavra.
         self.em_frase = bool(cfg.frase_palavra and isolada and "{palavra}" in cfg.frase_palavra)
         # "falado": texto dito quando difere do da tela (ver faladoDiferente em gerar-audio-narrador.mjs)
@@ -223,7 +253,7 @@ class Fala:
         return (self.id_voz, self.voz, self.ritmo, self.tom)
 
 
-def recortes(falas, marcas, total_segundos):
+def recortes(falas, marcas, total_segundos, audio=None):
     """Para cada fala do pedido, o trecho (início, duração|None, rampas) dentro do áudio, pelas frases devolvidas."""
     frases = [m for m in marcas if m["tipo"] == "SentenceBoundary"]
     inicios = []
@@ -253,6 +283,11 @@ def recortes(falas, marcas, total_segundos):
             # folga no fim: palavras curtas ("uma", "duas") têm a duração marcada curta demais e saíam cortadas
             # palavra que começa em oclusiva (p, b, t, d, c, q, g): a pausa antes da explosão não deixa vestígio do "é", e o corte
             # normal (~0,1 s depois da marca) comia o começo ("Pague" saía "ague")
+            if audio is not None and re.match(r"[pbtdcqg]", _limpa(fala.texto)):
+                corte = inicio_apos_o_e(audio, w["inicio"])
+                if corte is not None:
+                    resultado.append((corte, w["inicio"] + w["duracao"] + 0.15 - corte, True, True))
+                    continue
             antes = 0.12 if re.match(r"[pbtdcqg]", _limpa(fala.texto)) else 0.03
             resultado.append((max(0.0, w["inicio"] - antes), w["duracao"] + 0.15, True))
         else:
@@ -294,10 +329,10 @@ async def pedido_com_tentativas(conexao, falas, args, estado):
                 trechos = [None]  # fala sozinha: o áudio inteiro
             else:
                 total = len(audio) * 8 / 48000  # MP3 de 48 kbps constante
-                trechos = recortes(falas, marcas, total)
+                trechos = recortes(falas, marcas, total, audio)
             for fala, trecho in zip(falas, trechos):
                 recorte, rampas = (None, False) if trecho is None else (trecho[:2], trecho[2])
-                mp3 = await asyncio.to_thread(finalizar, audio, recorte, rampas)
+                mp3 = await asyncio.to_thread(finalizar, audio, recorte, rampas, trecho is not None and len(trecho) > 3)
                 gravar(fala.saida, mp3)
                 estado["feitas"] += 1
                 evento(args, "feita", fala.id_voz)

@@ -16,6 +16,8 @@ export const NUMERO_MAXIMO_FRASE_INTEIRA = 20;
  * (ex.: "Tiraste 15 contra a defesa 12") têm combinações demais e ficam em pedaços.
  */
 export function fraseInteira(texto: string): boolean {
+  // "Custa 1 euro. Dê…" em uma fala só saía com um jeito estranho em "euro.": com dinheiro, vale o mesmo pedaçamento dos outros preços
+  if (/\d\s+euros?\b/i.test(texto)) return false;
   const numeros = [...texto.matchAll(/\d+/g)];
   if (numeros.length === 0 || numeros.length > 2) return false;
   if (!numeros.every((n) => String(Number(n[0])) === n[0] && Number(n[0]) <= NUMERO_MAXIMO_FRASE_INTEIRA)) return false;

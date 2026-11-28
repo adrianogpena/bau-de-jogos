@@ -49,6 +49,12 @@ export function pecasDaFala(texto: string, idioma: Idioma): string[] {
     // "12. Você conseguiu!" deixa ". Você conseguiu!" depois do número: o pedaço começa na palavra
     let limpo = corrente.replace(/\s+/g, ' ').trim().replace(/^[.,;:!?…]+\s*/u, '');
     if (antesDeNumero) limpo = limpo.replace(/\s*:$/, '');
+    // "euros. Dê o troco…" no começo de um pedaço: a voz lia "euros" como "erro"; a palavra sozinha sai certa
+    const euros = limpo.match(/^(euros?)(?=[\s.,;:!?…]|$)[\s.,;:!?…]*(.*)$/iu);
+    if (euros) {
+      pecas.push(euros[1]);
+      limpo = euros[2];
+    }
     if (/\p{L}/u.test(limpo)) pecas.push(limpo);
     corrente = '';
   };

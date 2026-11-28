@@ -9,6 +9,7 @@
  *   npm run audio:narrador -- --voz thalita
  *   npm run audio:narrador -- --podar       # apaga os áudios de textos que não existem mais
  *   npm run audio:narrador -- --refazer     # gera de novo todos, mesmo os que já existem
+ *   npm run audio:narrador -- --refazer-regex '^[pbtdcqg]\p{L}*$' --voz thalita   # gera de novo os textos que casam
  *   npm run audio:narrador -- --refazer-textos zero,cem   # gera de novo só esses textos (separados por vírgula)
  *   npm run audio:narrador -- --paralelo 8  # conexões ao mesmo tempo, divididas entre as vozes (padrão 8)
  *   npm run audio:narrador -- --frases-por-pedido 1   # sem lote: uma fala por pedido (padrão 8; ver narrador_falar.py)
@@ -218,7 +219,7 @@ export function faladoDiferente(voz, texto, feiticos = []) {
  */
 export async function gerarVozes(trabalhos, paralelo = '8', { aoEvento, aoTexto = console.log, frasesPorPedido } = {}) {
   const temporario = path.join(os.tmpdir(), `narrador-lote-${process.pid}.json`);
-  const configuracao = ({ voz, vozCurta, palavrasCurta, ritmo, ritmoPalavra, frasePalavra, tom }) => ({ voz, vozCurta, palavrasCurta, ritmo, ritmoPalavra, frasePalavra, tom });
+  const configuracao = ({ voz, vozCurta, palavrasCurta, ritmo, ritmoPalavra, frasePalavra, tom, ritmoPalavraExcecoes }) => ({ voz, vozCurta, palavrasCurta, ritmo, ritmoPalavra, frasePalavra, tom, ritmoPalavraExcecoes });
   await writeFile(
     temporario,
     JSON.stringify({
@@ -263,8 +264,8 @@ async function principal(args) {
     const todas = [...frases[voz.variante]];
     const faltam = todas
       .map(([hash, texto]) => ({ texto, saida: arquivoAudio(voz, hash), ...faladoDiferente(voz, texto, feiticos[voz.variante]) }))
-      .filter((f) => args.refazer || args.refazerTextos?.has(f.texto) || (args.refazerPalavras && /^[\p{L}\p{N}'-]+$/u.test(f.texto.trim())) || !existsSync(f.saida));
-    if (!args.simular && (args.refazer || args.refazerTextos || args.refazerPalavras)) {
+      .filter((f) => args.refazer || args.refazerTextos?.has(f.texto) || args.refazerRegex?.test(f.texto.trim()) || (args.refazerPalavras && /^[\p{L}\p{N}'-]+$/u.test(f.texto.trim())) || !existsSync(f.saida));
+    if (!args.simular && (args.refazer || args.refazerTextos || args.refazerRegex || args.refazerPalavras)) {
       for (const f of faltam) await rm(f.saida, { force: true }); // o gerador só pula o que existe
     }
     const caracteres = faltam.reduce((s, f) => s + f.texto.length, 0);
@@ -327,6 +328,7 @@ function lerArgumentos(lista) {
     else if (lista[i] === '--podar') args.podar = true;
     else if (lista[i] === '--refazer') args.refazer = true;
     else if (lista[i] === '--refazer-textos') args.refazerTextos = new Set(lista[++i].split(','));
+    else if (lista[i] === '--refazer-regex') args.refazerRegex = new RegExp(lista[++i], 'iu');
     else if (lista[i] === '--refazer-palavras') args.refazerPalavras = true;
     else if (lista[i] === '--voz') args.voz = lista[++i];
     else if (lista[i] === '--paralelo') args.paralelo = lista[++i];

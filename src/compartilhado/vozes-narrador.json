@@ -8,6 +8,7 @@
       "voz": "pt-PT-RaquelNeural",
       "ritmo": "-5%",
       "ritmoPalavra": "-30%",
+      "ritmoPalavraExcecoes": { "queijo": "-15%" },
       "tom": "+10Hz"
     },
     {
