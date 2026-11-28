@@ -1,4 +1,4 @@
-import { type CSSProperties, type PointerEvent as EventoPonteiro, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type PointerEvent as EventoPonteiro, useEffect, useMemo, useRef, useState } from 'react';
 import type { PropsJogo } from '../tipos';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
 import { somAcerto, somTentarDeNovo } from '../../compartilhado/som';
@@ -35,6 +35,18 @@ const TEXTOS = {
   },
   sim: { 'pt-PT': 'Sim, recomeçar', 'pt-BR': 'Sim, recomeçar' },
   nao: { 'pt-PT': 'Não, continuar', 'pt-BR': 'Não, continuar' },
+  modoMontar: { 'pt-PT': 'Montar o mapa', 'pt-BR': 'Montar o mapa' },
+  modoOnde: { 'pt-PT': 'Onde fica?', 'pt-BR': 'Onde fica?' },
+  ondeInstrucao: {
+    'pt-PT': 'Ouve o nome e toca no país certo no mapa.',
+    'pt-BR': 'Ouça o nome e toque no país certo no mapa.',
+  },
+  ouvir: { 'pt-PT': 'Ouvir outra vez', 'pt-BR': 'Ouvir de novo' },
+  procure: { 'pt-PT': 'Onde fica', 'pt-BR': 'Onde fica' },
+  ondePisca: {
+    'pt-PT': 'Olha para o mapa: o país certo está a piscar!',
+    'pt-BR': 'Olhe para o mapa: o país certo está piscando!',
+  },
 } satisfies Record<string, TextoPorIdioma>;
 
 const NOMES_MAPAS: Record<MapaId, TextoPorIdioma> = {
@@ -70,6 +82,8 @@ const CARREGAR: Record<MapaId, () => Promise<{ default: unknown }>> = {
 
 /** Quantas peças ficam à espera ao mesmo tempo, cada uma na sua zona fixa; ao encaixar uma, entra outra no lugar. */
 const ZONAS = 6;
+/** No modo "Onde fica?", depois de tantos erros seguidos o país certo pisca. */
+const ERROS_ATE_PISCAR = 3;
 /** O dedo tem de andar isto (px) para o toque virar arrasto; menos que isso é um toque (diz o nome). */
 const DISTANCIA_ARRASTO = 10;
 /** No toque, a peça fica acima do dedo (px) para a criança ver onde a está a pôr. */
@@ -123,6 +137,7 @@ function salvarColocadas(mapa: MapaId, colocadas: string[]): void {
 export function Mapa({ idioma, aoVoltar }: PropsJogo) {
   const [escolhido, setEscolhido] = useState<MapaId | null>(null);
   const [dados, setDados] = useState<DadosMapa | null>(null);
+  const [modo, setModo] = useState<'montar' | 'onde'>('montar');
 
   useEffect(() => {
     if (!escolhido) return;
@@ -140,7 +155,13 @@ export function Mapa({ idioma, aoVoltar }: PropsJogo) {
     setDados(null);
   }
 
-  if (escolhido && dados?.id === escolhido) return <Quebra key={dados.id} mapa={dados} idioma={idioma} aoSair={sair} />;
+  if (escolhido && dados?.id === escolhido) {
+    return modo === 'onde' ? (
+      <OndeFica key={dados.id} mapa={dados} idioma={idioma} aoSair={sair} />
+    ) : (
+      <Quebra key={dados.id} mapa={dados} idioma={idioma} aoSair={sair} />
+    );
+  }
 
   return (
     <main className="tela tela-centro">
@@ -154,7 +175,23 @@ export function Mapa({ idioma, aoVoltar }: PropsJogo) {
       ) : (
         <>
           <h1>{comIcones(`🗺 ${t(TEXTOS.titulo, idioma)}`)}</h1>
-          <p>{t(TEXTOS.instrucao, idioma)}</p>
+          <div className="barra-modos">
+            <button
+              className={`botao ${modo === 'montar' ? '' : 'botao-secundario'}`}
+              aria-pressed={modo === 'montar'}
+              onClick={() => setModo('montar')}
+            >
+              {t(TEXTOS.modoMontar, idioma)}
+            </button>
+            <button
+              className={`botao ${modo === 'onde' ? '' : 'botao-secundario'}`}
+              aria-pressed={modo === 'onde'}
+              onClick={() => setModo('onde')}
+            >
+              {t(TEXTOS.modoOnde, idioma)}
+            </button>
+          </div>
+          <p>{t(modo === 'onde' ? TEXTOS.ondeInstrucao : TEXTOS.instrucao, idioma)}</p>
           <div className="grade-jogos">
             {MAPAS.map((m) => (
               <button key={m.id} className="cartao-jogo cartao-historia" onClick={() => setEscolhido(m.id)}>
@@ -429,6 +466,120 @@ function Quebra({ mapa, idioma, aoSair }: { mapa: DadosMapa; idioma: Idioma; aoS
           <div className="modal-enigma">
             <h2>{comIcones(t(TEXTOS.fim, idioma))}</h2>
             <button className="botao" onClick={recomecar}>
+              {t(TEXTOS.outraVez, idioma)}
+            </button>
+            <button className="botao botao-secundario" onClick={aoSair}>
+              {t(TEXTOS.outroMapa, idioma)}
+            </button>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
+
+/** Modo "Onde fica?": o mapa já montado; o narrador diz um país e a criança toca nele. */
+function OndeFica({ mapa, idioma, aoSair }: { mapa: DadosMapa; idioma: Idioma; aoSair: () => void }) {
+  const [rodada, setRodada] = useState(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ordem = useMemo(() => embaralhar(mapa.pecas.map((p) => p.id)), [mapa, rodada]);
+  const [achados, setAchados] = useState<string[]>([]);
+  const [erros, setErros] = useState(0);
+  const [recente, setRecente] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  const alvo = ordem.find((id) => !achados.includes(id)) ?? null;
+  const terminou = alvo === null;
+  const piscar = erros >= ERROS_ATE_PISCAR ? alvo : null;
+
+  // o narrador diz o país procurado quando ele muda
+  useEffect(() => {
+    if (!alvo) return;
+    const espera = window.setTimeout(() => falarTexto(nomeDe(alvo, idioma), idioma), achados.length === 0 ? 200 : 900);
+    return () => window.clearTimeout(espera);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alvo, idioma]);
+
+  useEffect(() => () => cancelarFala(), []);
+
+  function tocar(peca: Peca) {
+    if (!alvo) return;
+    if (peca.id === alvo) {
+      setAchados((a) => [...a, peca.id]);
+      setRecente(peca.id);
+      setErros(0);
+      setAviso(`${nomeDe(peca.id, idioma)} ✅`);
+      somAcerto();
+    } else {
+      const total = erros + 1;
+      setErros(total);
+      setAviso(t(total >= ERROS_ATE_PISCAR ? TEXTOS.ondePisca : TEXTOS.errou, idioma));
+      somTentarDeNovo();
+    }
+  }
+
+  function jogarDeNovo() {
+    cancelarFala();
+    setAchados([]);
+    setErros(0);
+    setRecente(null);
+    setAviso(null);
+    setRodada((r) => r + 1);
+  }
+
+  const estiloTela = { '--proporcao': mapa.largura / mapa.altura } as CSSProperties;
+
+  return (
+    <main className={`tela tela-mapa${mapa.largura / mapa.altura > PROPORCAO_LARGA ? ' mapa-largo' : ''}`} style={estiloTela}>
+      <header className="barra-sala">
+        <button className="botao botao-secundario" onClick={aoSair}>
+          ← {t(TEXTOS.voltar, idioma)}
+        </button>
+        <span className="progresso-achar">
+          {preencher(t(TEXTOS.progresso, idioma), { n: achados.length, total: mapa.pecas.length })}
+        </span>
+      </header>
+
+      <svg
+        className="quadro-mapa"
+        viewBox={`0 0 ${mapa.largura} ${mapa.altura}`}
+        role="img"
+        aria-label={t(NOMES_MAPAS[mapa.id], idioma)}
+        data-sem-leitura
+      >
+        <path className="terra-vizinha" d={mapa.contexto} />
+        {mapa.pecas.map((p) => (
+          <path
+            key={p.id}
+            d={p.d}
+            className={`lugar-peca peca-colocada${recente === p.id ? ' peca-recente' : ''}${piscar === p.id ? ' lugar-dica' : ''}`}
+            style={{ fill: corDe(p) }}
+            onClick={() => tocar(p)}
+          />
+        ))}
+      </svg>
+
+      <section className="bandeja-mapa painel-onde" data-sem-leitura>
+        {alvo && (
+          <>
+            <span className="pergunta-onde">{t(TEXTOS.procure, idioma)}</span>
+            <strong className="nome-onde">{nomeDe(alvo, idioma)}</strong>
+            <button className="botao botao-secundario" onClick={() => falarTexto(nomeDe(alvo, idioma), idioma)}>
+              🔊 {t(TEXTOS.ouvir, idioma)}
+            </button>
+          </>
+        )}
+      </section>
+
+      <p className="mensagem-sala" role="status">
+        {aviso ? comIcones(aviso) : ' '}
+      </p>
+
+      {terminou && (
+        <div className="fundo-modal">
+          <div className="modal-enigma">
+            <h2>{comIcones(t(TEXTOS.fim, idioma))}</h2>
+            <button className="botao" onClick={jogarDeNovo}>
               {t(TEXTOS.outraVez, idioma)}
             </button>
             <button className="botao botao-secundario" onClick={aoSair}>

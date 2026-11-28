@@ -1,7 +1,9 @@
-import { type CSSProperties, useMemo, useState } from 'react';
+import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import type { PropsJogo } from '../tipos';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
 import { somAcerto, somTentarDeNovo } from '../../compartilhado/som';
+import { falarTexto } from '../../compartilhado/TextoNarrado';
+import { cancelarFala } from '../../compartilhado/narradorAudio';
 import { CENAS } from './cenas';
 import type { AreaLivre, Cena, ItemCena, Posicao } from './tipos';
 import { Icone, comIcones } from '../../compartilhado/icones';
@@ -32,6 +34,13 @@ const TEXTOS = {
   fim: { 'pt-PT': 'Encontraste tudo! 🎉', 'pt-BR': 'Você achou tudo! 🎉' },
   outraVez: { 'pt-PT': 'Jogar outra vez', 'pt-BR': 'Jogar de novo' },
   outraCena: { 'pt-PT': 'Escolher outra cena', 'pt-BR': 'Escolher outra cena' },
+  modoLer: { 'pt-PT': 'Ler as palavras', 'pt-BR': 'Ler as palavras' },
+  modoOuvir: { 'pt-PT': 'Ouvir e achar', 'pt-BR': 'Ouvir e achar' },
+  instrucaoOuvir: {
+    'pt-PT': 'Ouve o nome e toca na coisa escondida na imagem.',
+    'pt-BR': 'Ouça o nome e toque na coisa escondida na imagem.',
+  },
+  ouvir: { 'pt-PT': 'Ouvir outra vez', 'pt-BR': 'Ouvir de novo' },
   dicasUsadas: { 'pt-PT': 'Dicas usadas: {n}', 'pt-BR': 'Dicas usadas: {n}' },
 } satisfies Record<string, TextoPorIdioma>;
 
@@ -97,8 +106,9 @@ function sortearPosicoes(itens: ItemCena[], alvos: ItemCena[], area?: AreaLivre)
 /** Jogo de achar itens escondidos em cenas. As cenas ficam em `cenas/`. */
 export function Achar({ idioma, aoVoltar }: PropsJogo) {
   const [cena, setCena] = useState<Cena | null>(null);
+  const [ouvindo, setOuvindo] = useState(false);
 
-  if (cena) return <CenaJogavel key={cena.id} cena={cena} idioma={idioma} aoSair={() => setCena(null)} />;
+  if (cena) return <CenaJogavel key={cena.id} cena={cena} idioma={idioma} ouvindo={ouvindo} aoSair={() => setCena(null)} />;
 
   return (
     <main className="tela tela-centro">
@@ -108,7 +118,15 @@ export function Achar({ idioma, aoVoltar }: PropsJogo) {
         </button>
       </header>
       <h1><Icone id="menu/jogo-achar" /> {t(TEXTOS.titulo, idioma)}</h1>
-      <p>{t(TEXTOS.instrucao, idioma)}</p>
+      <div className="barra-modos">
+        <button className={`botao ${ouvindo ? 'botao-secundario' : ''}`} aria-pressed={!ouvindo} onClick={() => setOuvindo(false)}>
+          {t(TEXTOS.modoLer, idioma)}
+        </button>
+        <button className={`botao ${ouvindo ? '' : 'botao-secundario'}`} aria-pressed={ouvindo} onClick={() => setOuvindo(true)}>
+          🔊 {t(TEXTOS.modoOuvir, idioma)}
+        </button>
+      </div>
+      <p>{t(ouvindo ? TEXTOS.instrucaoOuvir : TEXTOS.instrucao, idioma)}</p>
       <div className="grade-jogos">
         {CENAS.map((c) => (
           <button key={c.id} className="cartao-jogo cartao-historia" onClick={() => setCena(c)}>
@@ -124,7 +142,7 @@ export function Achar({ idioma, aoVoltar }: PropsJogo) {
   );
 }
 
-function CenaJogavel({ cena, idioma, aoSair }: { cena: Cena; idioma: Idioma; aoSair: () => void }) {
+function CenaJogavel({ cena, idioma, ouvindo, aoSair }: { cena: Cena; idioma: Idioma; ouvindo: boolean; aoSair: () => void }) {
   const [rodada, setRodada] = useState(0);
   const [achados, setAchados] = useState<string[]>([]);
   const [dica, setDica] = useState<string | null>(null);
@@ -145,10 +163,20 @@ function CenaJogavel({ cena, idioma, aoSair }: { cena: Cena; idioma: Idioma; aoS
   }, [cena, rodada]);
   const { alvos, postos } = sorteio;
   // Só as próximas palavras ainda não achadas aparecem na lista.
-  const visiveis = alvos.filter((a) => !achados.includes(a.id)).slice(0, PALAVRAS_VISIVEIS);
+  const visiveis = alvos.filter((a) => !achados.includes(a.id)).slice(0, ouvindo ? 1 : PALAVRAS_VISIVEIS);
   const idsAlvo = visiveis.map((a) => a.id);
   const terminou = alvos.every((a) => achados.includes(a.id));
   const perdeu = vidas <= 0 && !terminou;
+
+  // ouvindo: o narrador diz o item procurado quando ele muda
+  const procurado = ouvindo && !perdeu ? (visiveis[0] ?? null) : null;
+  useEffect(() => {
+    if (!procurado) return;
+    const espera = window.setTimeout(() => falarTexto(t(procurado.palavra, idioma), idioma), achados.length === 0 ? 200 : 900);
+    return () => window.clearTimeout(espera);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [procurado?.id, rodada, idioma]);
+  useEffect(() => () => cancelarFala(), []);
 
   function tocarItem(item: ItemCena) {
     if (achados.includes(item.id)) return;
@@ -227,7 +255,12 @@ function CenaJogavel({ cena, idioma, aoSair }: { cena: Cena; idioma: Idioma; aoS
 
       <section className="lista-achar" aria-label={t(TEXTOS.procura, idioma)}>
         <b>{t(TEXTOS.procura, idioma)}</b>
-        {visiveis.map((a) => (
+        {ouvindo && procurado && (
+          <button className="botao" onClick={() => falarTexto(t(procurado.palavra, idioma), idioma)}>
+            🔊 {t(TEXTOS.ouvir, idioma)}
+          </button>
+        )}
+        {!ouvindo && visiveis.map((a) => (
           <span key={a.id} className="palavra-achar">
             {t(a.palavra, idioma)}
           </span>

@@ -139,7 +139,7 @@ Regras para não errar o conteúdo:
 - Ideia: em vez de "bola", a lista diz "uma coisa redonda que quica" ou "começa com a letra B" ou "rima com cola".
 - Lógica: cada item ganha pistas por variante e por nível. As de letra e de rima dependem da variante (a palavra certa muda): conferir uma a uma.
 
-**24. Achar ouvindo** 🟢
+**24. Achar ouvindo** 🟢 ✅ feito (modo "Ouvir e achar" em `achar/Achar.tsx`)
 - Ideia: sem lista escrita: o narrador diz o item e a criança procura. Para quem ainda não lê.
 - Lógica: usa os áudios de palavra que já existem; botão para repetir.
 
@@ -169,7 +169,7 @@ Regras para não errar o conteúdo:
 - Ideia: o narrador diz a capital e a criança toca no país.
 - Lógica: `paises.ts` ganha `capital` por variante (várias mudam: `Moscovo`/`Moscou`, `Amesterdão`/`Amsterdã`). Cada capital é áudio novo.
 
-**31. Onde fica?** 🟢
+**31. Onde fica?** 🟢 ✅ feito (modo em `mapa/Mapa.tsx`)
 - Ideia: o mapa já montado; o narrador diz um país e a criança toca nele.
 - Lógica: usa só o que existe (formas e áudios). Três tentativas, depois o país pisca. Bom modo "revisão".
 
@@ -431,7 +431,7 @@ Regras para não errar o conteúdo:
 Ideias com muito retorno e pouca coisa nova para produzir, porque usam imagens e áudios que já existem:
 
 - ~~57. Jogo da memória e 58. Quebra-cabeça de imagens~~: feitos (`src/jogos/memoria/`, `src/jogos/quebra/`).
-- **31. Onde fica?** e **24. Achar ouvindo**: modos novos só com o que já está gravado.
+- ~~31. Onde fica? e 24. Achar ouvindo~~: feitos.
 - **25. Achar pela sombra**, **26. O que mudou?** e **28. Cena que se esconde sozinha**: multiplicam a vida das cenas atuais.
 - **9. Níveis de ajuda na escrita** e **12. Letra que falta**: abrem os jogos de palavras para crianças mais novas.
 - **47. Dados e contas**: primeiro jogo de matemática, com `dados.ts` pronto.

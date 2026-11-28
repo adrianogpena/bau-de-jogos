@@ -1776,6 +1776,32 @@ p {
   }
 }
 
+/* modo "Onde fica?" */
+.barra-modos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tela-mapa .bandeja-mapa.painel-onde {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.pergunta-onde {
+  font-size: 1.1rem;
+}
+
+.nome-onde {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
 /* zonas fixas das peças à espera */
 .bandeja-mapa {
   display: grid;
