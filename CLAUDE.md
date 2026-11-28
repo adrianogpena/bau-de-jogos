@@ -141,9 +141,26 @@ npm run imagens:conferir # registra as imagens da folha como conferidas
 
 Narrador: vozes neurais da Microsoft gravadas com o edge-tts (Raquel em pt-PT; Thalita em pt-BR, com a Francisca nas palavras e frases de até 4 palavras, onde a Thalita mistura inglês), com a voz do aparelho como reserva. Áudios das histórias: `npm run audio:narrador`; veja `docs/NARRACAO.md`. A geração é longa: rode-a em segundo plano como `node scripts/gerar-audio-narrador.mjs`, **sem redirecionar a saída** (o andamento aparece no Shell details a cada 10 s; `npm run …` passa pelo rtk, que só mostra a saída no fim) e consulte com `npm run audio:andamento` (barra, velocidade, previsão de término); não inicie uma segunda. **Texto narrado com número:** siga a regra de `docs/NARRACAO.md` (narração principal sem números quando possível, lutas por categoria de resultado, problemas de soma em uma frase por número); os números aparecem na tela.
 
-### Testes de áudio: sempre com a página de comparação
+### Testes de áudio: sempre com a página de teste
 
-Sempre que for testar áudios (corrigir cortes, voz, pronúncia, regenerar), **gere a página HTML de comparação** e passe o caminho ao usuário em vez de copiar mp3 soltos para uma pasta: `node scripts/comparar-audios.mjs --idioma pt-BR --saida <pasta da scratchpad> --texto "..." --texto palavra` (`--peca` para um pedaço literal antigo, `--extra "rótulo=arquivo.mp3"` para variantes, `--antes <rev git>`). A página tem: um player por pedaço (**mantenha os áudios separados**, para o usuário repetir um e entender o problema), a versão antiga (git, padrão `HEAD`) e a nova lado a lado, e botões **"Validar um a um"** (só o novo, só o antigo, ou **tudo: antes e agora de cada linha e depois a linha seguinte**, que serve também para várias opções novas na mesma linha) que tocam em sequência, com pausa configurável e a linha em destaque, para validar tudo sem clicar em cada um. **Abra a página no Firefox** (`--abrir`, ou o alias da Loja em `~/.library/tools/firefox-automation.md`) e passe também o caminho. Opções no cabeçalho do script.
+Sempre que for testar áudios (corrigir cortes, voz, pronúncia, regenerar), **gere a página HTML** e passe o caminho ao usuário em vez de copiar mp3 soltos para uma pasta: `node scripts/comparar-audios.mjs --idioma pt-BR --saida <pasta da scratchpad> --texto "..." --texto palavra` (`--peca` para um pedaço literal antigo, `--extra "rótulo=arquivo.mp3"` para um áudio solto, `--antes <rev git>`, `--titulo`, `--opcao <pasta>`, `--sem-antes`). Opções no cabeçalho do script.
+
+**Dois modos, conforme o teste:**
+
+- **Só avaliar os áudios que já temos** (`--sem-antes`, sem `--opcao`): cada áudio tem **✓ Aprovar / ✗ Reprovar**. Um áudio por linha, sem comparação.
+- **Comparar** (padrão, com git; `--opcao` acrescenta alternativas): a linha de cada pedaço mostra **Antes** (git, padrão `HEAD`) e os **áudios novos nomeados A, B, C… na ordem, conforme a quantidade de áudios novos daquele pedaço**. A é o arquivo atual do projeto (se existir) e B, C… são as `--opcao` (uma pasta por opção, com `<hash>.mp3`). Todos os áudios da mesma palavra ou frase ficam na **mesma linha**. Em "Aprovado" marca-se o que serve: **um marcado = escolhido** (é o que o app usa na geração; Antes também pode ser o escolhido); **vários = em decisão** (o comentário diz o que falta); **nenhum marcado e com comentário = todos reprovados**; **nenhum e sem comentário = não testado**. O resultado final deve ter **exatamente um escolhido por linha**.
+
+**Um só arquivo de teste:** ao ajustar a página ou testar mudanças nela, regenere sempre na **mesma pasta** (ex.: `scratchpad/exemplo`), sirva-a com `python -m http.server 5198 --bind 127.0.0.1` e abra no **navegador do Kedalion** (`file://` não é aceito lá), recarregando a aba em vez de abrir outra. Assim as marcas e comentários do usuário (guardados no `localStorage` da origem) ficam legíveis com `browser_eval` (chave `comparar-audios:v3:/index.html`; funções `descricao(l, rod())` e `linhas` da página) e eu leio o resultado sem copiar e colar. Firefox (`--abrir`) só se o Kedalion não estiver disponível.
+
+A página (HTML único, sem dependências, tema claro/escuro, funciona em tela estreita) tem:
+
+- **Sem barra de áudio:** um botão ▶ por áudio (com a duração), que vira ■ ao tocar.
+- Caixa de **comentário por linha**.
+- Barra fixa no topo: um botão "▶" por coluna e "Tudo, linha a linha" (tocam em sequência, destacando e rolando até a linha); **Parar**, com "Tocando n/total", "Parado" ou "Concluído"; pausa (padrão 1 s), **repetir N×**, **velocidade**, **filtro** por estado, "escolher em todas as linhas visíveis" (ex.: manter A) e resumo de totais.
+- **Rodadas:** "Nova rodada" guarda a atual; na seguinte, cada linha mostra o resultado e o comentário da anterior.
+- **"Copiar resultado":** uma linha por pedaço, para colar no chat: `- Custa: A`, `- Custa: A ou B (em decisão) — "..."`, `- Custa: todos reprovados — "..."`, `- Custa: não testado` (no modo simples: `aprovado`, `reprovado — "..."`).
+
+Ao receber o resultado, use a opção escolhida de cada linha e volte a gerar só as reprovadas ou em decisão (`--texto`/`--peca` desses). Para aplicar a escolhida no app, copie o mp3 dela para `public/audio/.../t/<hash>.mp3`.
 
 ## Fluxo de trabalho (git)
 
