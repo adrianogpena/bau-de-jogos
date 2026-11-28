@@ -24,6 +24,48 @@ As ideias 1 a 7 (classe nova, escolhas, enigmas, companheiro, diário, dois joga
 **8. Fábulas novas e coleções temáticas** 🟢
 - Ideia: mais fábulas, agrupadas por tema: bichos da fazenda, mar, espaço, lendas (folclore brasileiro e contos tradicionais portugueses, cada um na sua variante).
 - Lógica: só dados novos em `historias/`. Atenção a lendas: o Saci e a Cuca fazem sentido em pt-BR; para pt-PT, escolher contos de lá em vez de traduzir.
+- Lista de histórias candidatas e onde buscá-las: **Histórias candidatas** (abaixo).
+
+#### Histórias candidatas para Escrever e Ler (com fonte)
+
+Regras para não errar o conteúdo:
+- **Fonte primeiro**: antes de escrever, leia a versão da fonte e anote o link na história (comentário no arquivo da fábula). Não escreva "de memória": versões populares trocam o final ou a moral.
+- **Só domínio público.** Autor morto há mais de 70 anos (vale em Portugal e no Brasil). Atenção: o **texto de uma tradução** tem direitos próprios; use só traduções antigas (domínio público) ou, melhor, **reconte com palavras nossas** (as fábulas são curtas e com palavras-alvo, então o texto é sempre reescrito de qualquer modo). Não copie adaptações modernas.
+- **Fora de alcance (ainda com direitos)**: Câmara Cascudo (m. 1986, domínio público só em 2057) e coleções recentes de lendas. Use-o só para **conferir** um fato, nunca copiar.
+- **Uma versão por variante**: pt-BR e pt-PT escritas à parte, nunca traduzidas uma da outra. Conferir com a tabela do `CLAUDE.md`.
+- Conferir o que já existe em `src/compartilhado/historias/` para não repetir.
+- Em dúvida sobre a versão certa de um conto ou sobre direitos, perguntar ao usuário.
+
+**A. Fábulas clássicas (as duas variantes)** 🟢: textos curtos, moral clara, bichos que já temos nas imagens.
+- *A lebre e a tartaruga*, *A cigarra e a formiga*, *A raposa e as uvas*, *O leão e o ratinho*, *O lobo e o cordeiro*, *O corvo e a raposa* (queijo), *O rato do campo e o rato da cidade*, *O pastor e o lobo* ("Olha o lobo!"), *A raposa e a cegonha*, *O cão e o osso (reflexo)*.
+- Fontes: Esopo, em inglês, [Jacobs, *The Fables of Aesop* (1894), Project Gutenberg #28](https://www.gutenberg.org/ebooks/28) (150 fábulas curtas, ótimas para recontar); em português antigo, as de Manoel Mendes da Vidigueira (1643). La Fontaine (m. 1695) serve para as mesmas fábulas.
+- Cuidado: a moral muda entre versões (a cigarra, por exemplo): fixar numa e anotar.
+
+**B. Contos de fadas europeus (as duas variantes)** 🟢
+- *Os três porquinhos*, *Chapeuzinho Vermelho*, *O gato de botas*, *A Gata Borralheira / Cinderela*, *João e Maria*, *Os músicos de Bremen*, *O patinho feio*, *O soldadinho de chumbo*, *A roupa nova do imperador*.
+- Fontes: Perrault (m. 1703), Irmãos Grimm (m. 1859 e 1863) e Andersen (m. 1875), todos em domínio público no original. Os Grimm e Andersen têm texto integral no Project Gutenberg. Versões antigas "para ler", não as de cinema.
+- Cuidado: *Os três porquinhos* e *Os músicos de Bremen* variam; as versões originais dos Grimm são mais duras que as de hoje: suavizar, mas dizendo no comentário o que foi mudado.
+
+**C. Contos populares de Portugal (só pt-PT)** 🟡
+- Fontes: Adolfo Coelho, *Contos Populares Portugueses* (1879) (procurar no Wikisource em português; edição original no Internet Archive: `contospopularesp00coeluoft`) e Teófilo Braga, *Contos Tradicionais do Povo Português* (1883, também no Wikisource).
+- Ambos m. no início do século XX: domínio público. A linguagem é de época: reescrever em português de hoje, com frases curtas.
+- Escolher os mais leves (bichos, esperteza, comida) e deixar de lado os de violência ou de casamento forçado, comuns nessas coletas.
+- Não achei texto livre das coletas de Consiglieri Pedroso; só uma reedição comercial. Não usar sem confirmar.
+
+**D. Contos e lendas do Brasil (só pt-BR)** 🟡
+- Fonte principal: **Monteiro Lobato** (m. 1948; obra em domínio público no Brasil desde 1.º jan. 2019): *Fábulas de Narizinho* (1921) e *Reinações de Narizinho*. Procurar o texto no [Portal Domínio Público](http://www.dominiopublico.gov.br) (não confirmei que o portal tenha cada título) e conferir a edição.
+- Cuidado: a obra de Lobato tem trechos com preconceito de época; usar só passagens limpas ou reescrever.
+- Lendas (Saci, Curupira, Iara, Boto, Mula sem cabeça): o domínio público cobre coletas antigas (ex.: Sílvio Romero, *Contos Populares do Brasil*, 1885), **não** Câmara Cascudo. Cada lenda tem muitas versões regionais: escolher uma e anotar de onde veio. Nomes e detalhes **não** inventar.
+
+**E. Mitologia grega (as duas variantes)** 🟡
+- *Perseu e Medusa* (boa para esta idade: herói, monstro, objetos mágicos, Pégaso), *Teseu e o Minotauro*, *Dédalo e Ícaro*, *Os trabalhos de Hércules* (um por fábula), *Midas e o toque de ouro*, *Pandora*, *O cavalo de Troia*, *Atalanta*, *Aracne*.
+- Fontes (originais antigos, sem direitos): Hesíodo, Ovídio (*Metamorfoses*) e, em inglês do século XIX, Bulfinch, *The Age of Fable* (Project Gutenberg). Para conferir fatos e nomes: [Theoi.com](https://www.theoi.com) (confere a versão clássica; não copiar o texto).
+- Cuidado: os mitos têm várias versões; os originais têm violência e episódios adultos. Contar só o episódio que serve para criança e evitar as partes feias. Alguns nomes podem mudar entre variantes (ex.: `Hércules` / `Héracles`): perguntar ao usuário antes de fixar. Combina com os heróis do RPG.
+
+**F. Originais nossos (sem risco de direitos)** 🟡
+- Histórias novas escritas para o Baú, com as palavras do dicionário. Servem para cobrir palavras que as fábulas clássicas não têm. Escrever uma por variante (não traduzir).
+
+**Ordem sugerida**: A (fácil, curtas, domínio público claro) → B → E → C e D (exigem escolher e conferir cada conto) → F.
 
 **9. Níveis de ajuda na escrita** 🟡
 - Ideia: a mesma fábula em três jeitos de escrever.
