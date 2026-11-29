@@ -191,9 +191,11 @@ const POS_GAVETA: Pos = { x: 8, y: 62 };
 /** Largura de uma peça na cena (% da largura). */
 const larguraPeca = (valor: number) => pecaDe(valor).tamanho / 10;
 
-/** Lugares das peças na bancada: da esquerda para a direita, em duas filas. */
+/** Lugares das peças na bancada: da esquerda para a direita, em duas filas, centradas na fila
+ *  (as peças são quadradas; a altura em % da cena 4:3 é 4/3 da largura). */
 function lugaresNoBalcao(valores: number[]): Pos[] {
   const lugares: Pos[] = [];
+  const maior = Math.max(0, ...valores.map(larguraPeca));
   let x = 50;
   let y = 60;
   for (const v of valores) {
@@ -202,7 +204,7 @@ function lugaresNoBalcao(valores: number[]): Pos[] {
       x = 50;
       y += 9;
     }
-    lugares.push({ x, y });
+    lugares.push({ x, y: y + ((maior - largura) * 4) / 3 / 2 });
     x += largura + 0.8;
   }
   return lugares;
@@ -433,6 +435,7 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
     if (!errou.current) setAcertos((n) => n + 1);
     agendar(() => {
       setBolha(null);
+      setUltimo(null); // o visor limpa quando o cliente vai embora
       setFase('saindo');
       setGrupoX(X_SAIDA);
     }, 2200);
@@ -482,14 +485,17 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
   const lugaresPagos = lugaresNoBalcao(valoresPagos);
   const lugaresTroco = lugaresNoBalcao(bandeja);
 
-  const pecaNaCena = (valor: number, lugar: OndeDinheiro, pos: Pos, chave: string) => {
+  // someNaMao: o troco desaparece ao chegar à mão do cliente (não fica parado quando ele sai);
+  // o dinheiro do cliente parte visível da mão para o balcão
+  const pecaNaCena = (valor: number, lugar: OndeDinheiro, pos: Pos, chave: string, someNaMao = false) => {
     const p = pecaDe(valor);
+    const visivel = lugar === 'balcao' || (lugar === 'mao' && !someNaMao);
     const estilo: CSSProperties = {
       left: `${pos.x}%`,
       top: `${pos.y}%`,
       width: `${larguraPeca(valor)}%`,
-      opacity: lugar === 'balcao' ? 1 : lugar === 'mao' ? 0.9 : 0,
-      transform: lugar === 'balcao' ? 'none' : 'scale(0.5)',
+      opacity: lugar === 'balcao' ? 1 : visivel ? 0.9 : 0,
+      transform: lugar === 'balcao' ? 'none' : lugar === 'mao' && someNaMao ? 'scale(0.3)' : 'scale(0.5)',
     };
     return (
       <div key={chave} className="peca-cena" style={estilo}>
@@ -542,13 +548,16 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
           <div className="registadora">
             <div className="visor-caixa">
               <span className="visor-linha">
-                {ultimo !== null
-                  ? `${t(cliente.compras[ultimo].produto.nome, idioma)}  ${formatarDinheiro(cliente.compras[ultimo].preco)}`
-                  : ' '}
+                {ultimo !== null && (
+                  <>
+                    <span>{t(cliente.compras[ultimo].produto.nome, idioma)}</span>
+                    <span>{formatarDinheiro(cliente.compras[ultimo].preco)}</span>
+                  </>
+                )}
               </span>
               <span className="visor-total">
                 <span>{t(TEXTOS.total, idioma)}</span>
-                <strong>{formatarDinheiro(passado)}</strong>
+                <strong>{formatarDinheiro(fase === 'saindo' ? 0 : passado)}</strong>
               </span>
             </div>
             <div className="teclas-caixa">
@@ -619,7 +628,7 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
             pecaNaCena(valoresPagos[i] ?? cliente.entregue[0], lugar, posDinheiro(lugar, lugaresPagos[i] ?? POS_MAO), `${rodada}-d${i}`),
           )}
           {troco.map((lugar, i) =>
-            pecaNaCena(bandeja[i], lugar, posDinheiro(lugar, lugaresTroco[i] ?? POS_MAO), `${rodada}-t${i}`),
+            pecaNaCena(bandeja[i], lugar, posDinheiro(lugar, lugaresTroco[i] ?? POS_MAO), `${rodada}-t${i}`, true),
           )}
         </div>
 

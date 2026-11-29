@@ -3194,10 +3194,22 @@ span.carta-puzzle {
 }
 
 .visor-linha {
-  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8cqw;
+  min-height: 1.2em;
   font-size: 2cqw;
-  white-space: pre;
+  white-space: nowrap;
+}
+
+/* o nome encolhe com reticências; o preço fica sempre inteiro */
+.visor-linha span:first-child {
+  overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.visor-linha span:last-child {
+  flex-shrink: 0;
 }
 
 .visor-total {
