@@ -3,6 +3,8 @@ import type { PropsJogo } from '../tipos';
 import { type Idioma, type TextoPorIdioma, preencher, t } from '../../compartilhado/idioma';
 import { somAcerto, somTentarDeNovo } from '../../compartilhado/som';
 import { MenuNiveis, TEXTOS_COMUNS, TelaPartida, embaralhar, sortear } from './comum';
+import { Caixa } from './Caixa';
+import { PECAS, PRODUTOS, PecaBotao, type Produto, formatarDinheiro, pecaDe, somaDe } from './mercado';
 
 const TEXTOS = {
   titulo: { 'pt-PT': 'Mercado', 'pt-BR': 'Mercado' },
@@ -59,11 +61,18 @@ const TEXTOS = {
 } satisfies Record<string, TextoPorIdioma>;
 
 type Tipo = 'exato' | 'jeitos' | 'troco' | 'compras' | 'contar' | 'escolher' | 'menos';
-type Nivel = Tipo | 'surpresa';
+type Nivel = Tipo | 'surpresa' | 'caixa';
 
 const TIPOS: Tipo[] = ['exato', 'jeitos', 'troco', 'compras', 'contar', 'escolher', 'menos'];
 
 const NIVEIS: { id: Nivel; emoji: string; nome: TextoPorIdioma; resumo: TextoPorIdioma }[] = [
+  {
+    id: 'caixa',
+    // substituto até chegar o ícone caixa-registadora (docs/PROMPTS-IMAGENS.md)
+    emoji: '[[itens/calculadora]]',
+    nome: { 'pt-PT': 'Na caixa do supermercado', 'pt-BR': 'No caixa do supermercado' },
+    resumo: { 'pt-PT': 'Passa as compras e faz as contas.', 'pt-BR': 'Passe as compras e faça as contas.' },
+  },
   {
     id: 'surpresa',
     emoji: '🎉',
@@ -117,100 +126,6 @@ const NIVEIS: { id: Nivel; emoji: string; nome: TextoPorIdioma; resumo: TextoPor
   },
 ];
 
-/** Peça de dinheiro: valor em cêntimos, se é moeda ou nota, a imagem e o tamanho do desenho (px). */
-interface Peca {
-  valor: number;
-  nota: boolean;
-  imagem: string;
-  tamanho: number;
-}
-
-/** Dinheiro sempre em euros, nas duas variantes (moedas de 5 cêntimos a 2 euros e notas de 5 e 10 euros). */
-const PECAS: Peca[] = [
-  { valor: 5, nota: false, imagem: 'dinheiro-5c', tamanho: 54 },
-  { valor: 10, nota: false, imagem: 'dinheiro-10c', tamanho: 60 },
-  { valor: 20, nota: false, imagem: 'dinheiro-20c', tamanho: 68 },
-  { valor: 50, nota: false, imagem: 'dinheiro-50c', tamanho: 76 },
-  { valor: 100, nota: false, imagem: 'dinheiro-1e', tamanho: 82 },
-  { valor: 200, nota: false, imagem: 'dinheiro-2e', tamanho: 90 },
-  { valor: 500, nota: true, imagem: 'dinheiro-nota-5e', tamanho: 120 },
-  { valor: 1000, nota: true, imagem: 'dinheiro-nota-10e', tamanho: 132 },
-];
-
-export function formatarDinheiro(centavos: number): string {
-  const inteiro = Math.floor(centavos / 100);
-  const resto = centavos % 100;
-  const numero = resto === 0 ? String(inteiro) : `${inteiro},${String(resto).padStart(2, '0')}`;
-  return `${numero} €`;
-}
-
-function rotuloPeca(p: Peca): string {
-  return p.valor < 100 ? `${p.valor}c` : formatarDinheiro(p.valor);
-}
-
-function PecaBotao({ peca, desativado, aoTocar }: { peca: Peca; desativado?: boolean; aoTocar?: () => void }) {
-  return (
-    <button
-      className={`peca-dinheiro ${peca.nota ? 'peca-nota' : 'peca-moeda'}${aoTocar ? '' : ' peca-parada'}`}
-      disabled={desativado || !aoTocar}
-      onClick={aoTocar}
-    >
-      <img
-        src={`${import.meta.env.BASE_URL}imagens/icones/dinheiro/${peca.imagem}.png`}
-        style={{ width: peca.tamanho, height: peca.tamanho }}
-        alt=""
-        draggable={false}
-      />
-      <span className="valor-peca">{rotuloPeca(peca)}</span>
-    </button>
-  );
-}
-
-interface Produto {
-  /** Nome do arquivo em public/imagens/itens/ (sem .png). */
-  arquivo: string;
-  nome: TextoPorIdioma;
-}
-
-const PRODUTOS: Produto[] = [
-  { arquivo: 'bola', nome: { 'pt-PT': 'bola', 'pt-BR': 'bola' } },
-  { arquivo: 'boneca', nome: { 'pt-PT': 'boneca', 'pt-BR': 'boneca' } },
-  { arquivo: 'ursinho', nome: { 'pt-PT': 'ursinho', 'pt-BR': 'ursinho' } },
-  { arquivo: 'piao', nome: { 'pt-PT': 'pião', 'pt-BR': 'pião' } },
-  { arquivo: 'pipa', nome: { 'pt-PT': 'papagaio', 'pt-BR': 'pipa' } },
-  { arquivo: 'carro', nome: { 'pt-PT': 'carro', 'pt-BR': 'carro' } },
-  { arquivo: 'barco', nome: { 'pt-PT': 'barco', 'pt-BR': 'barco' } },
-  { arquivo: 'aviao', nome: { 'pt-PT': 'avião', 'pt-BR': 'avião' } },
-  { arquivo: 'tambor-vermelho', nome: { 'pt-PT': 'tambor', 'pt-BR': 'tambor' } },
-  { arquivo: 'violino', nome: { 'pt-PT': 'violino', 'pt-BR': 'violino' } },
-  { arquivo: 'bicicleta', nome: { 'pt-PT': 'bicicleta', 'pt-BR': 'bicicleta' } },
-  { arquivo: 'livro', nome: { 'pt-PT': 'livro', 'pt-BR': 'livro' } },
-  { arquivo: 'lapis', nome: { 'pt-PT': 'lápis', 'pt-BR': 'lápis' } },
-  { arquivo: 'mochila', nome: { 'pt-PT': 'mochila', 'pt-BR': 'mochila' } },
-  { arquivo: 'chapeu', nome: { 'pt-PT': 'chapéu', 'pt-BR': 'chapéu' } },
-  { arquivo: 'sapato', nome: { 'pt-PT': 'sapato', 'pt-BR': 'sapato' } },
-  { arquivo: 'oculos', nome: { 'pt-PT': 'óculos', 'pt-BR': 'óculos' } },
-  { arquivo: 'guarda-chuva', nome: { 'pt-PT': 'guarda-chuva', 'pt-BR': 'guarda-chuva' } },
-  { arquivo: 'relogio-parede', nome: { 'pt-PT': 'relógio', 'pt-BR': 'relógio' } },
-  { arquivo: 'maca', nome: { 'pt-PT': 'maçã', 'pt-BR': 'maçã' } },
-  { arquivo: 'banana', nome: { 'pt-PT': 'banana', 'pt-BR': 'banana' } },
-  { arquivo: 'laranja', nome: { 'pt-PT': 'laranja', 'pt-BR': 'laranja' } },
-  { arquivo: 'pera', nome: { 'pt-PT': 'pera', 'pt-BR': 'pera' } },
-  { arquivo: 'morango', nome: { 'pt-PT': 'morango', 'pt-BR': 'morango' } },
-  { arquivo: 'uva', nome: { 'pt-PT': 'uvas', 'pt-BR': 'uvas' } },
-  { arquivo: 'tomate', nome: { 'pt-PT': 'tomate', 'pt-BR': 'tomate' } },
-  { arquivo: 'cenoura', nome: { 'pt-PT': 'cenoura', 'pt-BR': 'cenoura' } },
-  { arquivo: 'pao', nome: { 'pt-PT': 'pão', 'pt-BR': 'pão' } },
-  { arquivo: 'queijo', nome: { 'pt-PT': 'queijo', 'pt-BR': 'queijo' } },
-  { arquivo: 'leite', nome: { 'pt-PT': 'leite', 'pt-BR': 'leite' } },
-  { arquivo: 'ovo', nome: { 'pt-PT': 'ovo', 'pt-BR': 'ovo' } },
-  { arquivo: 'bolo', nome: { 'pt-PT': 'bolo', 'pt-BR': 'bolo' } },
-  { arquivo: 'chocolate', nome: { 'pt-PT': 'chocolate', 'pt-BR': 'chocolate' } },
-  { arquivo: 'sorvete', nome: { 'pt-PT': 'gelado', 'pt-BR': 'sorvete' } },
-  { arquivo: 'suco', nome: { 'pt-PT': 'sumo', 'pt-BR': 'suco' } },
-  { arquivo: 'sanduiche', nome: { 'pt-PT': 'sandes', 'pt-BR': 'sanduíche' } },
-];
-
 const RODADAS = 8;
 /** Produtos reservados para cada rodada: nenhum se repete numa partida. */
 const PRODUTOS_POR_RODADA = 3;
@@ -227,8 +142,6 @@ interface Rodada {
   opcoes: number[];
 }
 
-const somaDe = (valores: number[]) => valores.reduce((s, v) => s + v, 0);
-
 /** Menor número de peças que paga `valor` (com as peças do euro, basta usar sempre a maior que couber). */
 function minimoDePecas(valor: number): number {
   let resto = valor;
@@ -241,7 +154,7 @@ function minimoDePecas(valor: number): number {
 }
 
 /** A ordem dos desafios de uma partida. No "dia de mercado" aparecem todos, sem dois iguais seguidos. */
-function sortearTipos(nivel: Nivel): Tipo[] {
+function sortearTipos(nivel: Tipo | 'surpresa'): Tipo[] {
   if (nivel !== 'surpresa') return Array.from({ length: RODADAS }, () => nivel);
   const tipos = embaralhar(TIPOS);
   while (tipos.length < RODADAS) tipos.push(embaralhar(TIPOS.filter((x) => x !== tipos[tipos.length - 1]))[0]);
@@ -286,10 +199,8 @@ function sortearRodada(tipo: Tipo, produtos: Produto[]): Rodada {
 /** Jeito de pagar como texto, para comparar dois pagamentos. */
 const chaveDe = (pecas: number[]) => [...pecas].sort((a, b) => a - b).join(',');
 
-const pecaDe = (valor: number) => PECAS.find((p) => p.valor === valor)!;
-
 /** As rodadas de uma partida inteira, cada uma com produtos diferentes. */
-function planejar(nivel: Nivel): Rodada[] {
+function planejar(nivel: Tipo | 'surpresa'): Rodada[] {
   const fila = embaralhar(PRODUTOS);
   return sortearTipos(nivel).map((tipo, i) =>
     sortearRodada(tipo, fila.slice(i * PRODUTOS_POR_RODADA, (i + 1) * PRODUTOS_POR_RODADA)),
@@ -310,10 +221,11 @@ export function Loja({ idioma, aoVoltar }: PropsJogo) {
       />
     );
   }
+  if (nivel === 'caixa') return <Caixa idioma={idioma} aoMudar={() => setNivel(null)} />;
   return <Partida nivel={nivel} idioma={idioma} aoMudar={() => setNivel(null)} />;
 }
 
-function Partida({ nivel, idioma, aoMudar }: { nivel: Nivel; idioma: Idioma; aoMudar: () => void }) {
+function Partida({ nivel, idioma, aoMudar }: { nivel: Tipo | 'surpresa'; idioma: Idioma; aoMudar: () => void }) {
   const [plano, setPlano] = useState(() => planejar(nivel));
   const [rodada, setRodada] = useState(1);
   const [bandeja, setBandeja] = useState<number[]>([]);

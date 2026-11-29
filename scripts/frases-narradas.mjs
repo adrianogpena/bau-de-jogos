@@ -231,7 +231,7 @@ export async function frasesDoSite() {
           }
           // {valor} da Loja é dinheiro ("2,50 €"), de 1 € a 9,90 € de 10 em 10 cêntimos: cada preço dá pedaços próprios
           if (relativo.includes('/matematica/') && chaves.includes('valor')) {
-            const { formatarDinheiro } = await servidor.ssrLoadModule('/src/jogos/matematica/Loja.tsx');
+            const { formatarDinheiro } = await servidor.ssrLoadModule('/src/jogos/matematica/mercado.tsx');
             for (let c = 100; c <= 990; c += 10) {
               const texto = preencher(bruto, { valor: formatarDinheiro(c) });
               for (const frase of frasesFaladas(texto)) juntar(variante, frase);
