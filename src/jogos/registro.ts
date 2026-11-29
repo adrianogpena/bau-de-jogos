@@ -99,8 +99,8 @@ export const JOGOS: Jogo[] = [
     emoji: '📐',
     titulo: { 'pt-PT': 'Matemática', 'pt-BR': 'Matemática' },
     descricao: {
-      'pt-PT': 'Rola dados, compra brinquedos, equilibra a balança e lê as horas!',
-      'pt-BR': 'Role dados, compre brinquedos, equilibre a balança e leia as horas!',
+      'pt-PT': 'Rola dados, vai ao mercado, equilibra a balança e lê as horas!',
+      'pt-BR': 'Role dados, vá ao mercado, equilibre a balança e leia as horas!',
     },
     etiqueta: { 'pt-PT': 'Matemática', 'pt-BR': 'Matemática' },
     cor: '#20c997',

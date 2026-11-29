@@ -21,8 +21,8 @@ const JOGOS_MATEMATICA: { id: Id; emoji: string; nome: TextoPorIdioma; resumo: T
   {
     id: 'loja',
     emoji: '🛒',
-    nome: { 'pt-PT': 'Loja de brinquedos', 'pt-BR': 'Loja de brinquedos' },
-    resumo: { 'pt-PT': 'Paga com moedas e notas e dá o troco.', 'pt-BR': 'Pague com moedas e notas e dê o troco.' },
+    nome: { 'pt-PT': 'Mercado', 'pt-BR': 'Mercado' },
+    resumo: { 'pt-PT': 'Conta, compra e paga com moedas e notas.', 'pt-BR': 'Conte, compre e pague com moedas e notas.' },
   },
   {
     id: 'balanca',

@@ -19,20 +19,20 @@ const TEXTOS = {
   equilibrar: { 'pt-PT': 'Equilibrar', 'pt-BR': 'Equilibrar' },
 } satisfies Record<string, TextoPorIdioma>;
 
-type Nivel = 'facil' | 'medio' | 'dificil';
+type Nivel = 'ate20' | 'ate50' | 'dificil';
 
 const NIVEIS: { id: Nivel; emoji: string; nome: TextoPorIdioma; resumo: TextoPorIdioma }[] = [
   {
-    id: 'facil',
-    emoji: '⚖',
-    nome: { 'pt-PT': 'Até 10', 'pt-BR': 'Até 10' },
-    resumo: { 'pt-PT': 'Pesos pequenos, números até 10.', 'pt-BR': 'Pesos pequenos, números até 10.' },
-  },
-  {
-    id: 'medio',
+    id: 'ate20',
     emoji: '⚖',
     nome: { 'pt-PT': 'Até 20', 'pt-BR': 'Até 20' },
-    resumo: { 'pt-PT': 'Números até 20, com mais pesos.', 'pt-BR': 'Números até 20, com mais pesos.' },
+    resumo: { 'pt-PT': 'Pesos pequenos, números até 20.', 'pt-BR': 'Pesos pequenos, números até 20.' },
+  },
+  {
+    id: 'ate50',
+    emoji: '⚖',
+    nome: { 'pt-PT': 'Até 50', 'pt-BR': 'Até 50' },
+    resumo: { 'pt-PT': 'Números até 50, com mais pesos.', 'pt-BR': 'Números até 50, com mais pesos.' },
   },
   {
     id: 'dificil',
@@ -51,29 +51,38 @@ const MAX_PESOS = 5;
 interface Rodada {
   /** Pesos já fixos no lado esquerdo. */
   fixos: number[];
-  /** Pesos disponíveis para pôr no lado direito (sempre existe uma combinação que equilibra). */
+  /**
+   * Pesos disponíveis para pôr no lado direito: todos diferentes e nenhum igual ao total a igualar. Há sempre pelo
+   * menos uma combinação de dois ou três que equilibra.
+   */
   disponiveis: number[];
 }
 
-/** Parte `total` em `partes` números maiores que zero. */
-function partir(total: number, partes: number): number[] {
-  const resultado: number[] = [];
-  let resto = total;
-  for (let i = partes; i > 1; i--) {
-    const parte = sortear(1, resto - (i - 1));
-    resultado.push(parte);
-    resto -= parte;
+const intervalo = (minimo: number, maximo: number) => Array.from({ length: maximo - minimo + 1 }, (_, i) => minimo + i);
+
+/** `quantidade` números diferentes, maiores que zero e fora de `proibidos`, que somam `total` (de 8 para cima há sempre). */
+function partir(total: number, quantidade: number, proibidos: number[]): number[] {
+  for (;;) {
+    const partes = embaralhar(intervalo(1, total - 1)).slice(0, quantidade - 1);
+    partes.push(total - partes.reduce((s, v) => s + v, 0));
+    const ultima = partes[partes.length - 1];
+    if (ultima > 0 && new Set(partes).size === quantidade && partes.every((p) => !proibidos.includes(p))) return partes;
   }
-  resultado.push(resto);
-  return resultado;
 }
 
 function sortearRodada(nivel: Nivel): Rodada {
-  const maximo = nivel === 'facil' ? 10 : 20;
-  const fixos = nivel === 'dificil' ? [sortear(2, 12), sortear(2, 12)] : [sortear(3, maximo)];
+  const fixos =
+    nivel === 'dificil'
+      ? embaralhar(intervalo(4, 15)).slice(0, 2)
+      : [nivel === 'ate20' ? sortear(8, 20) : sortear(21, 50)];
   const alvo = fixos.reduce((s, v) => s + v, 0);
-  const partes = partir(alvo, nivel === 'facil' ? 2 : sortear(2, 3));
-  const falsos = Array.from({ length: nivel === 'facil' ? 3 : 4 }, () => sortear(1, Math.min(maximo, 15)));
+  // no difícil, copiar os pesos do outro lado não vale: eles ficam fora dos disponíveis
+  const partes = partir(alvo, sortear(2, 3), fixos);
+  const proibidos = [alvo, ...fixos, ...partes];
+  const falsos = embaralhar(intervalo(1, Math.max(alvo - 1, 12)).filter((v) => !proibidos.includes(v))).slice(
+    0,
+    nivel === 'ate50' ? 5 : 4,
+  );
   return { fixos, disponiveis: embaralhar([...partes, ...falsos]) };
 }
 
