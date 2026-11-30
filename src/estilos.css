@@ -3014,48 +3014,13 @@ span.carta-puzzle {
   touch-action: none;
 }
 
-/* fundo provisório desenhado (prompt mercado-fundo): parede com prateleiras e chão de azulejo */
 .mercado-fundo {
   position: absolute;
   inset: 0;
-  background:
-    repeating-conic-gradient(#e6dccb 0 25%, #cfc2ab 0 50%) 0 0 / 8% 10.667% ,
-    #e6dccb;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-
-.mercado-fundo::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 46% 0;
-  background: linear-gradient(#f7efe0, #efe3cc);
-  box-shadow: 0 4px 0 #b89f7c;
-}
-
-.prateleira {
-  position: absolute;
-  left: 2%;
-  right: 2%;
-  height: 10%;
-  border-bottom: 1.2cqw solid #9a7550;
-  background: repeating-linear-gradient(
-      90deg,
-      #e76f51 0 3%,
-      #f4a261 3% 5.5%,
-      transparent 5.5% 6.5%,
-      #2a9d8f 6.5% 9%,
-      #e9c46a 9% 11%,
-      transparent 11% 12%,
-      #8ab17d 12% 14.5%,
-      #6c8ebf 14.5% 17%,
-      transparent 17% 18.5%
-    )
-    0 30% / 100% 70% no-repeat;
-  opacity: 0.85;
-}
-
-.prateleira:nth-child(1) { top: 5%; }
-.prateleira:nth-child(2) { top: 20%; background-position-x: 40%; }
-.prateleira:nth-child(3) { top: 35%; background-position-x: 75%; }
 
 /* cliente e carrinho andam juntos */
 .cliente-caixa {
@@ -3079,6 +3044,7 @@ span.carta-puzzle {
 
 .cliente-carrinho {
   position: absolute;
+  scale: -1 1;
   left: 58%;
   top: 40%;
   width: 38%;
@@ -3163,34 +3129,39 @@ span.carta-puzzle {
   to { background-position-x: -2.6cqw; }
 }
 
-/* caixa registadora provisória (prompt mercado-objetos-01) */
+/* caixa registadora: o visor fica por cima do ecrã desenhado, com a mesma inclinação */
 .registadora {
   position: absolute;
-  left: 1.5%;
-  top: 38%;
-  width: 22%;
-  height: 38%;
+  left: -1%;
+  top: 37%;
+  width: 30%;
+  aspect-ratio: 1;
   z-index: 4;
-  display: flex;
-  flex-direction: column;
-  gap: 4%;
-  padding: 1.2cqw;
-  border-radius: 1.6cqw 1.6cqw 0.6cqw 0.6cqw;
-  background: linear-gradient(#5b6f8f, #44556f);
-  box-shadow: 0 0.6cqw 0 #2f3b4e;
+}
+
+.registadora img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.5cqw 0.5cqw rgba(0, 0, 0, 0.3));
 }
 
 .visor-caixa {
+  position: absolute;
+  left: 19%;
+  top: 17%;
+  width: 54%;
+  height: 29%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 44%;
-  padding: 0.6cqw 1cqw;
+  padding: 0.4cqw 0.8cqw;
   border-radius: 0.8cqw;
   background: #18301f;
   color: #8dff9e;
   font-family: ui-monospace, 'Consolas', monospace;
   text-shadow: 0 0 0.6cqw rgba(141, 255, 158, 0.6);
+  transform: rotate(-7deg);
 }
 
 .visor-linha {
@@ -3222,28 +3193,6 @@ span.carta-puzzle {
 
 .visor-total strong {
   font-size: 3.2cqw;
-}
-
-.teclas-caixa {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.5cqw;
-}
-
-.teclas-caixa span {
-  border-radius: 0.4cqw;
-  background: #d9dee6;
-}
-
-.teclas-caixa span:nth-child(4n) {
-  background: #f29e4c;
-}
-
-.gaveta-caixa {
-  height: 12%;
-  border-radius: 0.4cqw;
-  background: #2f3b4e;
 }
 
 /* leitor de código de barras no tampo */

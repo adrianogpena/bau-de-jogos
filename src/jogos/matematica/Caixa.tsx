@@ -62,18 +62,16 @@ const DESPEDIDAS: TextoPorIdioma[] = [
   { 'pt-PT': 'Muito bem! Até amanhã!', 'pt-BR': 'Muito bem! Até amanhã!' },
 ];
 
-/**
- * Clientes (caminho em public/imagens/, sem .png). Substitutos até chegarem as imagens de
- * docs/PROMPTS-IMAGENS.md (mercado-cliente-1 a 4).
- */
+/** Clientes (caminho em public/imagens/, sem .png). */
 const IMAGENS_CLIENTES: { imagem: string; feminino: boolean }[] = [
-  { imagem: 'itens/avo', feminino: true },
-  { imagem: 'icones/objetos/pessoa-adulta', feminino: false },
+  { imagem: 'mercado/mercado-cliente-1', feminino: true },
+  { imagem: 'mercado/mercado-cliente-2', feminino: false },
+  { imagem: 'mercado/mercado-cliente-3', feminino: true },
+  { imagem: 'mercado/mercado-cliente-4', feminino: false },
 ];
-/** Substituto do carrinho de supermercado (prompt mercado-objetos-01). */
-const IMAGEM_CARRINHO = 'icones/interface/carrinho-loja';
-/** Substituto do saco de compras (prompt mercado-objetos-01). */
-const IMAGEM_SACO = 'itens/saco';
+const IMAGEM_CARRINHO = 'mercado/carrinho-supermercado';
+const IMAGEM_SACO = 'mercado/saco-compras';
+const IMAGEM_REGISTADORA = 'mercado/caixa-registadora';
 
 const CLIENTES = 5;
 
@@ -520,11 +518,12 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
     >
       <div className="caixa-jogo">
         <div className="cena-caixa">
-          <div className="mercado-fundo">
-            <div className="prateleira" />
-            <div className="prateleira" />
-            <div className="prateleira" />
-          </div>
+          <img
+            className="mercado-fundo"
+            src={`${import.meta.env.BASE_URL}imagens/mercado/mercado-fundo.jpg`}
+            alt=""
+            draggable={false}
+          />
 
           <div
             key={`grupo-${rodada}`}
@@ -546,6 +545,7 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
           </div>
 
           <div className="registadora">
+            <img src={caminho(IMAGEM_REGISTADORA)} alt="" draggable={false} />
             <div className="visor-caixa">
               <span className="visor-linha">
                 {ultimo !== null && (
@@ -560,12 +560,6 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
                 <strong>{formatarDinheiro(fase === 'saindo' ? 0 : passado)}</strong>
               </span>
             </div>
-            <div className="teclas-caixa">
-              {Array.from({ length: 12 }, (_, i) => (
-                <span key={i} />
-              ))}
-            </div>
-            <div className="gaveta-caixa" />
           </div>
 
           <div

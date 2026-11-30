@@ -68,8 +68,7 @@ const TIPOS: Tipo[] = ['exato', 'jeitos', 'troco', 'compras', 'contar', 'escolhe
 const NIVEIS: { id: Nivel; emoji: string; nome: TextoPorIdioma; resumo: TextoPorIdioma }[] = [
   {
     id: 'caixa',
-    // substituto até chegar o ícone caixa-registadora (docs/PROMPTS-IMAGENS.md)
-    emoji: '[[itens/calculadora]]',
+    emoji: '[[mercado/caixa-registadora]]',
     nome: { 'pt-PT': 'Na caixa do supermercado', 'pt-BR': 'No caixa do supermercado' },
     resumo: { 'pt-PT': 'Passa as compras e faz as contas.', 'pt-BR': 'Passe as compras e faça as contas.' },
   },

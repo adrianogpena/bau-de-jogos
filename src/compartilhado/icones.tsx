@@ -7,7 +7,7 @@ const PASTA_IMAGENS = `${import.meta.env.BASE_URL}imagens/`;
 /**
  * Emojis que viram desenho do app, em qualquer texto. Os que têm mais de um sentido
  * (ex.: o 🌙 da categoria "Mil e Uma Noites") usam a forma `[[pasta/nome]]` direto nos dados.
- * Ids `itens/...` apontam para public/imagens/itens/. Emojis que não estão aqui continuam como emoji.
+ * Ids `itens/...` e `mercado/...` apontam para public/imagens/. Emojis que não estão aqui continuam como emoji.
  */
 const EMOJIS: Record<string, string> = {
   // interface
@@ -437,7 +437,7 @@ const PADRAO = new RegExp(`\\[\\[([a-z0-9/-]+)\\]\\]|(${CHAVES.map(escapar).join
 export function Icone({ id, alt = '' }: { id: string; alt?: string }) {
   // moedas do RPG: desenhadas em CSS, sem imagem (`[[moeda-ouro]]`, `[[moeda-prata]]` no texto)
   if (id === 'moeda-ouro' || id === 'moeda-prata') return <span className={`moeda ${id}`} aria-hidden="true" />;
-  return <img className="icone-texto" src={`${id.startsWith('itens/') ? PASTA_IMAGENS : PASTA}${id}.png`} alt={alt} draggable={false} />;
+  return <img className="icone-texto" src={`${/^(itens|mercado)\//.test(id) ? PASTA_IMAGENS : PASTA}${id}.png`} alt={alt} draggable={false} />;
 }
 
 /** Troca os emojis conhecidos e os `[[pasta/nome]]` do texto pelos desenhos do app. */
