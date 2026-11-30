@@ -186,6 +186,14 @@ function posProduto(i: number, onde: Onde, grupoX: number): Pos {
 const POS_MAO: Pos = { x: X_PARADO + 16, y: 40 };
 const POS_GAVETA: Pos = { x: 8, y: 62 };
 
+/** O saco sai do balcão, passa pela mão do cliente e só então vai para o carrinho. */
+type OndeSaco = 'balcao' | 'mao' | 'carrinho';
+const POS_SACO_BALCAO: Pos = { x: 25.5, y: 55 };
+/** O saco fica pendurado na mão livre do cliente (a que está à esquerda no desenho). */
+const POS_SACO_MAO: Pos = { x: X_PARADO + 6.5, y: 40.5 };
+/** Tempo até o saco sair da mão (o movimento de 0,7 s mais uma pausa curta). */
+const TEMPO_SACO_NA_MAO = 1000;
+
 /** Largura de uma peça na cena (% da largura). */
 const larguraPeca = (valor: number) => pecaDe(valor).tamanho / 10;
 
@@ -235,7 +243,7 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
   const [dinheiro, setDinheiro] = useState<OndeDinheiro[]>([]);
   const [troco, setTroco] = useState<OndeDinheiro[]>([]);
   const [bandeja, setBandeja] = useState<number[]>([]);
-  const [sacoNoCarrinho, setSacoNoCarrinho] = useState(false);
+  const [ondeSaco, setOndeSaco] = useState<OndeSaco>('balcao');
   const [erradas, setErradas] = useState<string[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
   const [acertos, setAcertos] = useState(0);
@@ -428,7 +436,8 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
     setFase('tchau');
     setPergunta(null);
     setDinheiro((d) => d.map(() => 'gaveta'));
-    setSacoNoCarrinho(true);
+    setOndeSaco('mao');
+    agendar(() => setOndeSaco('carrinho'), TEMPO_SACO_NA_MAO);
     dizer(cliente.despedida);
     if (!errou.current) setAcertos((n) => n + 1);
     agendar(() => {
@@ -461,7 +470,7 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
     setDinheiro([]);
     setTroco([]);
     setBandeja([]);
-    setSacoNoCarrinho(false);
+    setOndeSaco('balcao');
     setErradas([]);
     setAviso(null);
   }
@@ -479,7 +488,7 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
   const transicaoProduto = andando
     ? transicaoAndar
     : 'left 0.55s ease-in-out, top 0.55s ease-in-out, transform 0.3s ease, opacity 0.5s ease';
-  const saco: Pos = sacoNoCarrinho ? { x: grupoX + 31, y: 33 } : { x: 25.5, y: 55 };
+  const saco: Pos = { balcao: POS_SACO_BALCAO, mao: POS_SACO_MAO, carrinho: { x: grupoX + 31, y: 33 } }[ondeSaco];
   const lugaresPagos = lugaresNoBalcao(valoresPagos);
   const lugaresTroco = lugaresNoBalcao(bandeja);
 
