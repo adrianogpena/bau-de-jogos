@@ -62,12 +62,15 @@ const DESPEDIDAS: TextoPorIdioma[] = [
   { 'pt-PT': 'Muito bem! Até amanhã!', 'pt-BR': 'Muito bem! Até amanhã!' },
 ];
 
-/** Clientes (caminho em public/imagens/, sem .png). */
-const IMAGENS_CLIENTES: { imagem: string; feminino: boolean }[] = [
-  { imagem: 'mercado/mercado-cliente-1', feminino: true },
-  { imagem: 'mercado/mercado-cliente-2', feminino: false },
-  { imagem: 'mercado/mercado-cliente-3', feminino: true },
-  { imagem: 'mercado/mercado-cliente-4', feminino: false },
+/** Clientes (caminho em public/imagens/, sem .png). As mãos não estão no mesmo sítio em todos os
+ *  desenhos: `saco` é onde fica o saco pendurado na mão livre (a da esquerda no desenho) e
+ *  `dinheiro` a mão de onde sai o dinheiro (em % da cena, com o cliente parado na caixa). */
+const IMAGENS_CLIENTES: { imagem: string; feminino: boolean; saco: Pos; dinheiro: Pos }[] = [
+  { imagem: 'mercado/mercado-cliente-1', feminino: true, saco: { x: 39.7, y: 53 }, dinheiro: { x: 64, y: 49 } },
+  { imagem: 'mercado/mercado-cliente-2', feminino: false, saco: { x: 42, y: 57 }, dinheiro: { x: 64, y: 49 } },
+  // a mão direita desta cliente está dobrada, com a mala
+  { imagem: 'mercado/mercado-cliente-3', feminino: true, saco: { x: 39.7, y: 56.5 }, dinheiro: { x: 57, y: 45 } },
+  { imagem: 'mercado/mercado-cliente-4', feminino: false, saco: { x: 41, y: 56.5 }, dinheiro: { x: 64, y: 49 } },
 ];
 const IMAGEM_CARRINHO = 'mercado/carrinho-supermercado';
 const IMAGEM_SACO = 'mercado/saco-compras';
@@ -105,6 +108,8 @@ type Fase =
 
 interface Cliente {
   imagem: string;
+  maoSaco: Pos;
+  maoDinheiro: Pos;
   /** Para os textos concordarem: "a cliente" ou "o cliente". */
   feminino: boolean;
   compras: { produto: Produto; preco: number }[];
@@ -130,7 +135,7 @@ function sortear1<T>(lista: T[]): T {
 
 function sortearCliente(
   caso: Caso,
-  { imagem, feminino }: { imagem: string; feminino: boolean },
+  { imagem, feminino, saco, dinheiro }: (typeof IMAGENS_CLIENTES)[number],
   produtos: Produto[],
 ): Cliente {
   // de 50 em 50 cêntimos, de 0,50 € a 4 €: o total fica entre 1 € e 16 €
@@ -150,6 +155,8 @@ function sortearCliente(
   return {
     imagem,
     feminino,
+    maoSaco: saco,
+    maoDinheiro: dinheiro,
     compras,
     caso,
     entregue: emPecas(pago),
@@ -178,21 +185,21 @@ interface Pos {
 }
 
 function posProduto(i: number, onde: Onde, grupoX: number): Pos {
-  if (onde === 'carrinho') return { x: grupoX + 33 + i * 3.5, y: 37 + (i % 2) * 3 };
+  if (onde === 'carrinho') return { x: grupoX + 33 + i * 4.2, y: 51 + (i % 2) * 2 };
   if (onde === 'esteira') return { x: 52 + i * 11.5, y: 57.5 };
   return { x: 27.5, y: 58 };
 }
 
-const POS_MAO: Pos = { x: X_PARADO + 16, y: 40 };
 const POS_GAVETA: Pos = { x: 8, y: 62 };
 
-/** O saco sai do balcão, passa pela mão do cliente e só então vai para o carrinho. */
-type OndeSaco = 'balcao' | 'mao' | 'carrinho';
-const POS_SACO_BALCAO: Pos = { x: 25.5, y: 55 };
-/** O saco fica pendurado na mão livre do cliente (a que está à esquerda no desenho). */
-const POS_SACO_MAO: Pos = { x: X_PARADO + 6.5, y: 40.5 };
+/** O saco sai do balcão, passa pela mão do cliente e só então vai para o carrinho. Antes de entrar
+ *  nele é erguido acima do balcão, para não aparecer cortado quando passa para trás. */
+type OndeSaco = 'balcao' | 'mao' | 'erguido' | 'carrinho';
+const POS_SACO_BALCAO: Pos = { x: 27, y: 55 };
 /** Tempo até o saco sair da mão (o movimento de 0,7 s mais uma pausa curta). */
 const TEMPO_SACO_NA_MAO = 1000;
+const TEMPO_ERGUER_SACO = 350;
+const ALTURA_SACO_ERGUIDO = 48;
 
 /** Largura de uma peça na cena (% da largura). */
 const larguraPeca = (valor: number) => pecaDe(valor).tamanho / 10;
@@ -216,8 +223,8 @@ function lugaresNoBalcao(valores: number[]): Pos[] {
   return lugares;
 }
 
-function posDinheiro(onde: OndeDinheiro, lugar: Pos): Pos {
-  if (onde === 'mao') return POS_MAO;
+function posDinheiro(onde: OndeDinheiro, lugar: Pos, mao: Pos): Pos {
+  if (onde === 'mao') return mao;
   if (onde === 'gaveta') return POS_GAVETA;
   return lugar;
 }
@@ -437,7 +444,8 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
     setPergunta(null);
     setDinheiro((d) => d.map(() => 'gaveta'));
     setOndeSaco('mao');
-    agendar(() => setOndeSaco('carrinho'), TEMPO_SACO_NA_MAO);
+    agendar(() => setOndeSaco('erguido'), TEMPO_SACO_NA_MAO);
+    agendar(() => setOndeSaco('carrinho'), TEMPO_SACO_NA_MAO + TEMPO_ERGUER_SACO);
     dizer(cliente.despedida);
     if (!errou.current) setAcertos((n) => n + 1);
     agendar(() => {
@@ -488,7 +496,12 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
   const transicaoProduto = andando
     ? transicaoAndar
     : 'left 0.55s ease-in-out, top 0.55s ease-in-out, transform 0.3s ease, opacity 0.5s ease';
-  const saco: Pos = { balcao: POS_SACO_BALCAO, mao: POS_SACO_MAO, carrinho: { x: grupoX + 31, y: 33 } }[ondeSaco];
+  const saco: Pos = {
+    balcao: POS_SACO_BALCAO,
+    mao: cliente.maoSaco,
+    erguido: { x: cliente.maoSaco.x, y: ALTURA_SACO_ERGUIDO },
+    carrinho: { x: grupoX + 38, y: 49 },
+  }[ondeSaco];
   const lugaresPagos = lugaresNoBalcao(valoresPagos);
   const lugaresTroco = lugaresNoBalcao(bandeja);
 
@@ -544,7 +557,7 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
           </div>
 
           {bolha && (
-            <p key={falas} className="bolha-cliente" style={{ left: `${X_PARADO - 14}%` }}>
+            <p key={falas} className="bolha-cliente">
               {t(bolha, idioma)}
             </p>
           )}
@@ -555,20 +568,28 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
 
           <div className="registadora">
             <img src={caminho(IMAGEM_REGISTADORA)} alt="" draggable={false} />
-            <div className="visor-caixa">
-              <span className="visor-linha">
+            {/* SVG nas medidas do desenho (512×512): o texto escala com a caixa e nunca muda de linha */}
+            <svg className="visor-caixa" viewBox="0 0 512 512">
+              <g transform="matrix(0.995 -0.1425 0.197 0.987 125 116)">
+                <rect className="visor-fundo" width="200" height="76" rx="7" />
                 {ultimo !== null && (
                   <>
-                    <span>{t(cliente.compras[ultimo].produto.nome, idioma)}</span>
-                    <span>{formatarDinheiro(cliente.compras[ultimo].preco)}</span>
+                    <text x="9" y="28" fontSize="20">
+                      {t(cliente.compras[ultimo].produto.nome, idioma)}
+                    </text>
+                    <text x="191" y="28" fontSize="20" textAnchor="end">
+                      {formatarDinheiro(cliente.compras[ultimo].preco)}
+                    </text>
                   </>
                 )}
-              </span>
-              <span className="visor-total">
-                <span>{t(TEXTOS.total, idioma)}</span>
-                <strong>{formatarDinheiro(fase === 'saindo' ? 0 : passado)}</strong>
-              </span>
-            </div>
+                <text x="9" y="63" fontSize="18">
+                  {t(TEXTOS.total, idioma)}
+                </text>
+                <text className="visor-total" x="191" y="64" fontSize="31" textAnchor="end">
+                  {formatarDinheiro(fase === 'saindo' ? 0 : passado)}
+                </text>
+              </g>
+            </svg>
           </div>
 
           <div
@@ -579,14 +600,19 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
 
           <img
             key={`saco-${rodada}`}
-            className="saco-caixa"
+            className={`saco-caixa${ondeSaco === 'carrinho' ? ' no-carrinho' : ''}`}
             src={caminho(IMAGEM_SACO)}
             alt=""
             draggable={false}
             style={{
               left: `${saco.x}%`,
               top: `${saco.y}%`,
-              transition: fase === 'saindo' ? transicaoAndar : 'left 0.7s ease-in-out, top 0.7s ease-in-out',
+              transition:
+                fase === 'saindo'
+                  ? transicaoAndar
+                  : ondeSaco === 'erguido'
+                    ? `top ${TEMPO_ERGUER_SACO}ms ease-out`
+                    : 'left 0.7s ease-in-out, top 0.7s ease-in-out',
             }}
           />
 
@@ -611,7 +637,7 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
                 key={`${rodada}-${c.produto.arquivo}`}
                 className={`produto-caixa${preso ? ' produto-preso' : ''}${
                   fase === 'passar' && onde[i] === 'esteira' ? ' produto-arrastavel' : ''
-                }`}
+                }${onde[i] === 'carrinho' ? ' no-carrinho' : ''}`}
                 style={estilo}
                 onPointerDown={(e) => pegar(e, i)}
                 onPointerMove={mover}
@@ -628,10 +654,21 @@ export function Caixa({ idioma, aoMudar }: { idioma: Idioma; aoMudar: () => void
           })}
 
           {dinheiro.map((lugar, i) =>
-            pecaNaCena(valoresPagos[i] ?? cliente.entregue[0], lugar, posDinheiro(lugar, lugaresPagos[i] ?? POS_MAO), `${rodada}-d${i}`),
+            pecaNaCena(
+              valoresPagos[i] ?? cliente.entregue[0],
+              lugar,
+              posDinheiro(lugar, lugaresPagos[i] ?? cliente.maoDinheiro, cliente.maoDinheiro),
+              `${rodada}-d${i}`,
+            ),
           )}
           {troco.map((lugar, i) =>
-            pecaNaCena(bandeja[i], lugar, posDinheiro(lugar, lugaresTroco[i] ?? POS_MAO), `${rodada}-t${i}`, true),
+            pecaNaCena(
+              bandeja[i],
+              lugar,
+              posDinheiro(lugar, lugaresTroco[i] ?? cliente.maoDinheiro, cliente.maoDinheiro),
+              `${rodada}-t${i}`,
+              true,
+            ),
           )}
         </div>
 

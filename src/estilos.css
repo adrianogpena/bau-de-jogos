@@ -3022,21 +3022,23 @@ span.carta-puzzle {
   object-fit: cover;
 }
 
-/* cliente e carrinho andam juntos */
+/* cliente e carrinho andam juntos, atrás do balcão. Camadas da cena: 1 cliente; 2 o que vai dentro
+   do carrinho; 3 carrinho; 4 balcão; 5 registadora e leitor; 6 saco; 7 produtos e dinheiro; 8 balão.
+   O grupo não tem z-index para o saco e os produtos poderem ficar entre o cliente e o carrinho. */
 .cliente-caixa {
   position: absolute;
   top: 0;
   width: 52%;
   height: 100%;
-  z-index: 2;
   pointer-events: none;
 }
 
 .cliente-pessoa {
   position: absolute;
-  left: -8%;
-  top: 7%;
-  width: 88%;
+  z-index: 1;
+  left: -34.1%;
+  top: 4%;
+  width: 129.8%;
   aspect-ratio: 1;
   object-fit: contain;
   transform-origin: 50% 90%;
@@ -3044,10 +3046,11 @@ span.carta-puzzle {
 
 .cliente-carrinho {
   position: absolute;
+  z-index: 3;
   scale: -1 1;
-  left: 58%;
-  top: 40%;
-  width: 38%;
+  left: 50%;
+  top: 46%;
+  width: 59.6%;
   aspect-ratio: 1;
   object-fit: contain;
 }
@@ -3073,8 +3076,9 @@ span.carta-puzzle {
 .bolha-cliente {
   position: absolute;
   top: 3%;
-  z-index: 6;
-  max-width: 34%;
+  right: 49%;
+  z-index: 8;
+  max-width: 32%;
   margin: 0;
   padding: 1.2cqw 2cqw;
   border-radius: 2.4cqw;
@@ -3090,7 +3094,7 @@ span.carta-puzzle {
 .bolha-cliente::after {
   content: '';
   position: absolute;
-  right: 12%;
+  right: 5%;
   bottom: -1.6cqw;
   border: 1cqw solid transparent;
   border-top: 1.6cqw solid #fff;
@@ -3106,7 +3110,7 @@ span.carta-puzzle {
 .balcao-caixa {
   position: absolute;
   inset: 64% 0 0 0;
-  z-index: 3;
+  z-index: 4;
   background: linear-gradient(#c9ced6 0 33%, #8d6748 33% 37%, #a77b55 37%);
   box-shadow: 0 -0.4cqw 0 #e8ebef;
 }
@@ -3132,11 +3136,11 @@ span.carta-puzzle {
 /* caixa registadora: o visor fica por cima do ecrã desenhado, com a mesma inclinação */
 .registadora {
   position: absolute;
-  left: -1%;
-  top: 37%;
-  width: 30%;
+  left: -2%;
+  top: 35%;
+  width: 33%;
   aspect-ratio: 1;
-  z-index: 4;
+  z-index: 5;
 }
 
 .registadora img {
@@ -3148,51 +3152,19 @@ span.carta-puzzle {
 
 .visor-caixa {
   position: absolute;
-  left: 19%;
-  top: 17%;
-  width: 54%;
-  height: 29%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 0.4cqw 0.8cqw;
-  border-radius: 0.8cqw;
-  background: #18301f;
-  color: #8dff9e;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #8dff9e;
   font-family: ui-monospace, 'Consolas', monospace;
-  text-shadow: 0 0 0.6cqw rgba(141, 255, 158, 0.6);
-  transform: rotate(-7deg);
 }
 
-.visor-linha {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.8cqw;
-  min-height: 1.2em;
-  font-size: 2cqw;
-  white-space: nowrap;
-}
-
-/* o nome encolhe com reticências; o preço fica sempre inteiro */
-.visor-linha span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.visor-linha span:last-child {
-  flex-shrink: 0;
+.visor-fundo {
+  fill: #18301f;
 }
 
 .visor-total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.6cqw;
-  font-size: 1.8cqw;
-}
-
-.visor-total strong {
-  font-size: 3.2cqw;
+  font-weight: 700;
 }
 
 /* leitor de código de barras no tampo */
@@ -3202,7 +3174,7 @@ span.carta-puzzle {
   top: 65.5%;
   width: 10%;
   height: 6.5%;
-  z-index: 4;
+  z-index: 5;
   overflow: hidden;
   border: 0.4cqw solid #6b7280;
   border-radius: 0.8cqw;
@@ -3245,7 +3217,7 @@ span.carta-puzzle {
   position: absolute;
   width: 11%;
   aspect-ratio: 1;
-  z-index: 4;
+  z-index: 6;
   object-fit: contain;
   pointer-events: none;
   animation: saco-chegar 0.8s ease-out;
@@ -3259,8 +3231,13 @@ span.carta-puzzle {
   position: absolute;
   width: 9%;
   aspect-ratio: 1;
-  z-index: 5;
+  z-index: 7;
   touch-action: none;
+}
+
+.saco-caixa.no-carrinho,
+.produto-caixa.no-carrinho {
+  z-index: 2;
 }
 
 .produto-caixa img {
@@ -3298,7 +3275,7 @@ span.carta-puzzle {
 .peca-cena {
   position: absolute;
   aspect-ratio: 1;
-  z-index: 5;
+  z-index: 7;
   pointer-events: none;
   transition: left 0.7s ease-in-out, top 0.7s ease-in-out, opacity 0.7s ease, transform 0.7s ease;
 }
